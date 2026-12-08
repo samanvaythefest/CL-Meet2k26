@@ -174,7 +174,7 @@ export const RegistrationForm: React.FC<RegistrationFormProps> = ({ onSuccessful
         institutionSecret: ''
       });
 
-      if (result.status === 'duplicate') {
+      if (result.status === 'duplicate' || result.status === 'exhausted') {
         setErrors(prev => ({ ...prev, duplicates: result.message }));
         setIsSubmitting(false);
         return;

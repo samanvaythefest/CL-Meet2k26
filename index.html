@@ -220,7 +220,7 @@
   </div>
 
   <!-- ================= STAGE 2: THE MAIN INVITATION (SCROLLABLE) ================= -->
-  <main id="invitation-main" class="invitation-main" style="opacity: 0; pointer-events: none;">
+  <main id="invitation-main" class="invitation-main invitation-paused" style="opacity: 0; pointer-events: none;">
     
     <!-- Red Carpet Ambient Floor Light -->
     <div class="red-carpet-glow" aria-hidden="true"></div>
@@ -412,34 +412,18 @@
     <!-- Grand Institutional Summit Header Presiding Over the Web -->
     <header class="couture-header institutional-header" role="banner">
       <div class="header-inner">
-        <div class="header-brands-trio">
-          
-          <!-- Brand 1: SAMANVAY Official Emblem (Left) -->
-          <div class="brand-entity brand-samanvay">
-            <div class="samanvay-logo-circle-wrap">
-              <img src="assets/samanvay-official-logo.jpg" alt="Samanvay Festival Logo" class="header-samanvay-logo" />
-            </div>
-            <div class="brand-entity-meta font-montserrat">
-              <span class="meta-title font-cormorant">SAMANVAY</span>
-              <span class="meta-sub">INTER-COLLEGIATE FEST</span>
-            </div>
+        <div class="header-brands-duo">
+
+          <!-- Institutional Brand 1: TSHSE — TCET Deemed to be University (Top on Mobile, Left on Desktop) -->
+          <div class="brand-entity brand-tshse">
+            <img src="assets/TSHSE_logo_transparent.png" alt="Thakur School of Higher and Skill Education (TSHSE) — TCET Deemed to be University" class="institutional-logo-img tshse-logo-img" />
           </div>
 
           <div class="header-v-divider" aria-hidden="true"></div>
 
-          <!-- Brand 2: Host Institution — TSPDC (Center) -->
+          <!-- Institutional Brand 2: TSPDC (Bottom on Mobile, Right on Desktop) -->
           <div class="brand-entity brand-tspdc">
-            <img src="assets/logo.png" alt="Thakur Specialized Degree College (TSPDC)" class="tspdc-crest-img" />
-          </div>
-
-          <div class="header-v-divider" aria-hidden="true"></div>
-
-          <!-- Brand 3: In Academic Collaboration with TCET Deemed to be University (Right) -->
-          <div class="brand-entity brand-tcet">
-            <span class="collab-kicker font-montserrat">IN COLLABORATION WITH</span>
-            <div class="tcet-natural-frame">
-              <img src="assets/TCET_Deemed_Natural_Logo.svg" alt="TCET Deemed to be University" class="header-tcet-svg" />
-            </div>
+            <img src="assets/TSPDC_logo_transparent.png" alt="Thakur Specialized Degree College (TSPDC)" class="institutional-logo-img tspdc-crest-img" />
           </div>
 
         </div>
@@ -486,11 +470,8 @@
                 <stop offset="86%" stop-color="#C9A24B" stop-opacity="0.7" />
                 <stop offset="100%" stop-color="#7B5B19" stop-opacity="0" />
               </linearGradient>
-              <filter id="upperRibbonGlow" x="-10%" y="-30%" width="120%" height="160%">
-                <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#000" flood-opacity="0.8" />
-              </filter>
             </defs>
-            <g filter="url(#upperRibbonGlow)" class="ribbon-wave-group">
+            <g class="ribbon-wave-group">
               <path d="M-50,75 C180,18 440,105 700,52 C960,0 1220,95 1450,42 L1450,86 C1220,138 960,42 700,96 C440,150 180,62 -50,120 Z" fill="url(#ribbonUpperVelvet)" />
               <path d="M-50,75 C180,18 440,105 700,52 C960,0 1220,95 1450,42" stroke="url(#ribbonUpperGold)" stroke-width="2.2" />
               <path d="M-50,120 C180,62 440,150 700,96 C960,42 1220,138 1450,86" stroke="url(#ribbonUpperGold)" stroke-width="2" />
@@ -529,11 +510,8 @@
                 <stop offset="86%" stop-color="#C9A24B" stop-opacity="0.75" />
                 <stop offset="100%" stop-color="#8C6920" stop-opacity="0" />
               </linearGradient>
-              <filter id="lowerRibbonGlow" x="-10%" y="-30%" width="120%" height="160%">
-                <feDropShadow dx="0" dy="12" stdDeviation="12" flood-color="#000" flood-opacity="0.85" />
-              </filter>
             </defs>
-            <g filter="url(#lowerRibbonGlow)" class="ribbon-wave-group-reverse">
+            <g class="ribbon-wave-group-reverse">
               <path d="M-60,65 C200,118 480,38 750,88 C1020,140 1280,48 1550,92 L1550,138 C1280,94 1020,185 750,135 C480,82 200,162 -60,110 Z" fill="url(#ribbonLowerVelvet)" />
               <path d="M-60,65 C200,118 480,38 750,88 C1020,140 1280,48 1550,92" stroke="url(#ribbonLowerGold)" stroke-width="2.4" />
               <path d="M-60,110 C200,162 480,82 750,135 C1020,185 1280,94 1550,138" stroke="url(#ribbonLowerGold)" stroke-width="2" />
@@ -552,6 +530,10 @@
         <div class="hero-venue-strip">
           <span class="venue-label font-montserrat">HOSTED BY</span>
           <h3 class="venue-title font-cormorant">Thakur Specialized Degree College</h3>
+          <p class="venue-collab-line font-montserrat">
+            <span class="venue-collab-kicker">In Collaboration with</span>
+            <span class="venue-collab-partner">Thakur School of Higher &amp; Skill Education (TSHSE)</span>
+          </p>
           <p class="venue-motto font-montserrat">Where Learning Meets Celebration</p>
           <p class="venue-detail font-montserrat">Ground Floor Seminar Hall &bull; Kandivali (West), Mumbai</p>
         </div>
@@ -689,7 +671,7 @@
                     name="college_name" 
                     class="couture-input font-montserrat" 
                     required 
-                    placeholder="e.g. Thakur College of Science &amp; Commerce" 
+                    placeholder="e.g. Thakur Specialized Degree College" 
                     autocomplete="off" 
                   />
                   <span class="field-error-msg font-montserrat" id="err-college_name"></span>
@@ -732,8 +714,8 @@
                         id="cl_phone" 
                         name="cl_phone" 
                         class="couture-input phone-input font-montserrat" 
-                        maxlength="10" 
                         inputmode="numeric" 
+                        autocomplete="tel"
                         required 
                         placeholder="9876543210" 
                       />
@@ -807,8 +789,8 @@
                         id="acl_phone" 
                         name="acl_phone" 
                         class="couture-input phone-input font-montserrat" 
-                        maxlength="10" 
                         inputmode="numeric" 
+                        autocomplete="tel"
                         required 
                         placeholder="9876543210" 
                       />
@@ -864,7 +846,10 @@
                       <span class="pc-crest font-cormorant">✦ SAMANVAY 2027 &bull; VIP PLACE CARD ✦</span>
                     </div>
                     <div class="place-card-body">
-                      <div class="pc-institution-name font-cormorant" id="pc-preview-college">St. Xavier's College, Mumbai</div>
+                      <div class="pc-inst-row">
+                        <div class="pc-institution-name font-cormorant" id="pc-preview-college">Thakur Specialized Degree College</div>
+                        <button type="button" class="pc-edit-link font-montserrat" id="pc-edit-college" aria-label="Edit College Name">Edit ✎</button>
+                      </div>
                       <div class="pc-divider"></div>
                       <div class="pc-delegates-grid font-montserrat">
                         <div class="pc-col">
@@ -979,7 +964,7 @@
                     <!-- Credential Box -->
                     <div class="ticket-ref-box font-montserrat">
                       <span class="ref-label font-montserrat">CREDENTIAL REF</span>
-                      <span id="ticket-ref-id" class="ref-val font-cinzel lining-num">METGALA-VIP-CL-042</span>
+                      <span id="ticket-ref-id" class="ref-val font-cinzel lining-num">—</span>
                     </div>
                   </div>
 
@@ -994,7 +979,7 @@
                   <div class="ticket-gold-emboss-header">
                     <h3 class="ticket-title font-cormorant">Your Seat is Reserved</h3>
                     <div class="ticket-title-gold-divider" aria-hidden="true"></div>
-                    <p class="ticket-inst-name font-cormorant" id="ticket-college-display">H.R. College of Commerce &amp; Economics</p>
+                    <p class="ticket-inst-name font-cormorant" id="ticket-college-display">—</p>
                   </div>
 
                   <!-- Two-Column Delegation Pass Cell -->
@@ -1004,8 +989,8 @@
                         <span class="del-icon">✦</span>
                         <span class="del-role font-cormorant">CONTINGENT LEADER</span>
                       </div>
-                      <span id="ticket-cl-display" class="del-name font-montserrat">Harfs</span>
-                      <span id="ticket-cl-phone-display" class="del-phone font-montserrat">+91 9321521258</span>
+                      <span id="ticket-cl-display" class="del-name font-montserrat">—</span>
+                      <span id="ticket-cl-phone-display" class="del-phone font-montserrat">—</span>
                     </div>
                     
                     <div class="ticket-delegates-vdivider" aria-hidden="true"></div>
@@ -1015,8 +1000,8 @@
                         <span class="del-icon">✦</span>
                         <span class="del-role font-cormorant">ASSISTANT LEADER</span>
                       </div>
-                      <span id="ticket-acl-display" class="del-name font-montserrat">Rhea</span>
-                      <span id="ticket-acl-phone-display" class="del-phone font-montserrat">+91 9321629158</span>
+                      <span id="ticket-acl-display" class="del-name font-montserrat">—</span>
+                      <span id="ticket-acl-phone-display" class="del-phone font-montserrat">—</span>
                     </div>
                   </div>
 
@@ -1051,17 +1036,17 @@
 
                 <!-- Luxury Couture Actions -->
                 <footer class="ticket-actions">
-                  <button id="download-pass-png-btn" type="button" class="btn-ticket-primary font-montserrat">
+                  <button id="download-pass-png-btn" type="button" class="btn-ticket-primary font-montserrat" disabled>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     <span>Download VIP Pass (PNG)</span>
                   </button>
 
-                  <button id="download-ics-btn" type="button" class="btn-ticket-secondary font-montserrat">
+                  <button id="download-ics-btn" type="button" class="btn-ticket-secondary font-montserrat" disabled>
                     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
                     <span>Add to Calendar (.ics)</span>
                   </button>
 
-                  <button id="share-whatsapp-btn" type="button" class="btn-ticket-whatsapp font-montserrat">
+                  <button id="share-whatsapp-btn" type="button" class="btn-ticket-whatsapp font-montserrat" disabled>
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                     <span>Share on WhatsApp</span>
                   </button>
@@ -1083,7 +1068,7 @@
           
           <!-- Col 1: Institutional Authority -->
           <div class="footer-col">
-            <img src="assets/logo.png" alt="TSPDC" class="footer-logo" />
+            <img src="assets/TSPDC_logo_transparent.png" alt="TSPDC" class="footer-logo" />
             <p class="footer-auth-text font-montserrat">
               Thakur Specialized Degree College (TSPDC), Approved by Govt. of Maharashtra &amp; Affiliated to University of Mumbai (Code: 1235).
             </p>

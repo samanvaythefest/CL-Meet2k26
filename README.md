@@ -33,8 +33,8 @@ Every facet of the system—from the 3D physics-based wax seal unboxing to the m
                                      │
                                      ▼
 ┌────────────────────────────────────────────────────────────────────────┐
-│                    DUAL-DISPATCH SERVERLESS BACKEND                    │
-│      Optimized Base64 Downscaler  •  Direct `no-cors` Transport        │
+│                   PRODUCTION SINGLE-DISPATCH SERVERLESS BACKEND        │
+│    Optimized Base64 Downscaler  •  Idempotency Key  •  CORS Streamline │
 └────────────────────────────────────┬───────────────────────────────────┘
                                      │
                                      ▼
@@ -93,11 +93,12 @@ College leaders complete accreditation through an intuitive multi-stage stepper:
 * **Step 3 — Assistant Contingent Leader (ACL):** Distinct credential capture with client-side mobile number collision detection.
 * **Step 4 — Live Review Place Card:** Real-time generation of an editorial luxury place card displaying credentials before submission.
 
-### 6. Stage 5: Asynchronous Dual-Dispatch Backend
-To completely circumvent browser cross-origin redirect limitations (HTTP 302 from `script.google.com` to `script.googleusercontent.com` without CORS headers), the system uses an innovative **dual-dispatch transport strategy**:
-1. **Guaranteed Delivery Channel:** Dispatches the JSON payload using `mode: 'no-cors'`. The browser automatically follows Google’s redirect without preflight rejection, ensuring that registration data is written to the sheet under all network conditions.
-2. **Fast Opportunistic Channel:** Simultaneously executes a standard request capped by an `AbortController` timeout (3.5s) to read deduplication status when CORS permits.
-3. **Local Cache Mirroring:** Writes issued credentials to browser `localStorage`, ensuring offline retrieval and immediate pass re-issuance upon page reload.
+### 6. Stage 5: Single-Dispatch Idempotent Backend Transmission
+To eliminate duplicate rows and guarantee atomic consistency, the system uses a **single-dispatch idempotent transport architecture**:
+1. **Single Authorized Channel:** Dispatches exactly one POST request using `Content-Type: text/plain;charset=utf-8` and `redirect: 'follow'`. This prevents CORS preflight OPTIONS failures while guaranteeing that the browser cleanly follows Google's HTTP 302 redirect.
+2. **Idempotency Key Protocol:** Generates a cryptographic `idempotencyKey` per submission attempt. The backend caches confirmed allocations for 6 hours; rapid repeat clicks or network retries safely return the assigned credentials without creating duplicate sheet records.
+3. **VIP ID Atomic Allocation (Range 199 to 299):** The Google Apps Script backend executes duplicate checks and ID allocation inside a high-throughput `ScriptLock` critical section. Once all 101 allocations are assigned, the system returns a graceful capacity exhaustion status.
+4. **Strict 5 MB Image Verification:** Client and server independently enforce a 5 MB decoded limit with magic-byte content validation (JPEG, PNG, WebP) and automatic cleanup of orphaned Google Drive files on aborted submissions.
 
 ### 7. Stage 6: 3D Card Flip & Canvas VIP Pass Minting
 * Upon confirmation, the form container executes a 180° Y-axis flip to reveal the **24K Liquid Gold VIP Pass**.
@@ -159,7 +160,7 @@ To eliminate user uncertainty during serverless transmission:
 ├── script.js                       # Primary application runtime, kinematics & pass canvas
 ├── src/
 │   └── services/
-│       └── googleSheets.js         # Asynchronous dual-dispatch transmission service
+│       └── googleSheets.js         # Production single-dispatch transmission service with idempotency
 ├── style.css                       # Haute couture styling system & GPU keyframe animations
 ├── tsconfig.json                   # TypeScript compiler configuration
 └── vite.config.ts                  # Vite build configuration with relative base routing

@@ -310,6 +310,13 @@ body:hover .cursor-ring { opacity: 1; }
   filter: blur(2px) drop-shadow(0 0 25px #FFF8E7);
 }
 
+/* Pause Stage 2 background animations while Opening Preloader / Sealed Envelope is active */
+.invitation-paused *,
+.invitation-paused *::before,
+.invitation-paused *::after {
+  animation-play-state: paused !important;
+}
+
 /* ==========================================================================
    TRANSPARENT SVG FLOATING BOTANICAL ROSES & REALISTIC PETALS
    ========================================================================== */
@@ -321,13 +328,13 @@ body:hover .cursor-ring { opacity: 1; }
   overflow: hidden;
   perspective: 1200px;
   opacity: 0.35;
+  contain: layout style paint;
 }
 
 .svg-rose-item {
   position: absolute;
   top: -85px;
   pointer-events: none;
-  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.88));
   will-change: transform, opacity;
   transform-style: preserve-3d;
 }
@@ -1233,8 +1240,10 @@ body:hover .cursor-ring { opacity: 1; }
   width: 50vw;
   height: 150vh;
   opacity: 0.16;
-  filter: blur(32px);
+  filter: blur(12px);
   transform-origin: top center;
+  transform: translateZ(0);
+  will-change: transform, opacity;
   pointer-events: none;
 }
 
@@ -1401,7 +1410,7 @@ body:hover .cursor-ring { opacity: 1; }
 .couture-header {
   position: relative;
   width: 100%;
-  padding: clamp(2.5rem, 6vw, 4.5rem) 1.5rem 1.2rem;
+  padding: clamp(1.5rem, 3.8vw, 2.8rem) clamp(0.75rem, 2.5vw, 1.5rem) 1rem;
   background: transparent;
   display: flex;
   justify-content: center;
@@ -1416,26 +1425,28 @@ body:hover .cursor-ring { opacity: 1; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
+  gap: 1rem;
   width: 100%;
-  max-width: 1100px;
+  max-width: min(1320px, 96vw);
 }
 
-/* Triple Brand Consortium Cluster: Samanvay (Left) + TSPDC (Center) + TCET Deemed Univ (Right) */
-.header-brands-trio {
+/* Dual Institutional Header Cluster: TSHSE (Top/Left) + TSPDC (Bottom/Right) */
+.header-brands-duo {
   display: flex;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: clamp(1.6rem, 3.8vw, 3.4rem);
+  gap: clamp(1.25rem, 3vw, 2.8rem);
   width: 100%;
-  max-width: 1240px;
-  padding: 0.6rem 1rem;
+  max-width: 100%;
+  padding: 0.4rem 0.5rem;
 }
 
 .brand-entity {
   display: flex;
   align-items: center;
-  gap: 1.1rem;
+  justify-content: center;
+  flex: 0 1 auto;
   transition: transform 0.3s ease;
 }
 
@@ -1443,166 +1454,63 @@ body:hover .cursor-ring { opacity: 1; }
   transform: translateY(-2px);
 }
 
-/* 1. Samanvay Official Emblem (Enlarged & Grand) */
-.samanvay-logo-circle-wrap {
-  width: clamp(74px, 9.5vw, 92px);
-  height: clamp(74px, 9.5vw, 92px);
-  border-radius: 50%;
-  border: 2px solid rgba(201, 162, 75, 0.85);
-  box-shadow: 0 0 25px rgba(201, 162, 75, 0.45), 0 6px 18px rgba(0, 0, 0, 0.9);
-  overflow: hidden;
-  background: #000000;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.header-samanvay-logo {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.brand-entity-meta {
-  display: flex;
-  flex-direction: column;
-  text-align: left;
-}
-
-.brand-entity-meta .meta-title {
-  font-size: clamp(1.3rem, 2vw, 1.55rem);
-  font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #FFF3DC;
-  line-height: 1.1;
-  text-shadow: 0 0 14px rgba(201, 162, 75, 0.45);
-}
-
-.brand-entity-meta .meta-sub {
-  font-size: 0.72rem;
-  letter-spacing: 0.2em;
-  font-weight: 600;
-  color: #DFC38A;
-  text-transform: uppercase;
-}
-
-/* 2. TSPDC Crest (Center - Main Presiding Host Institution, Dominant & Grand) */
-.brand-tspdc .tspdc-crest-img {
-  height: clamp(105px, 14.5vw, 145px);
+/* Full-presence authentic institutional logos with zero distortion */
+.institutional-logo-img {
+  height: clamp(72px, 10vw, 128px);
   width: auto;
-  max-width: 380px;
+  max-width: 44vw;
   object-fit: contain;
-  filter: drop-shadow(0 10px 28px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 28px rgba(201, 162, 75, 0.4));
+  display: block;
+  filter: drop-shadow(0 6px 16px rgba(0, 0, 0, 0.85)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.4));
   transition: transform 0.3s ease;
 }
 
-.brand-tspdc .tspdc-crest-img:hover {
+/* Slightly larger TSHSE logo so its shield & university caption match visual weight cleanly */
+.tshse-logo-img {
+  height: clamp(80px, 11.2vw, 144px);
+}
+
+.institutional-logo-img:hover {
   transform: scale(1.02);
-}
-
-/* 3. TCET Deemed to be University (Right - Seamlessly Blended Without White Card) */
-.brand-tcet {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 0.3rem;
-}
-
-.collab-kicker {
-  font-size: 0.62rem;
-  letter-spacing: 0.25em;
-  font-weight: 600;
-  color: #DFC38A;
-  text-transform: uppercase;
-  background: transparent !important;
-  border: none !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  margin-bottom: 0.15rem;
-  display: block;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-}
-
-.tcet-natural-frame,
-.tcet-capsule-frame {
-  background: transparent !important;
-  padding: 0 !important;
-  border-radius: 0 !important;
-  border: none !important;
-  box-shadow: none !important;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.header-tcet-svg {
-  height: clamp(66px, 8.8vw, 92px);
-  width: auto;
-  max-width: clamp(280px, 36vw, 390px);
-  object-fit: contain;
-  display: block;
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 20px rgba(201, 162, 75, 0.25)) drop-shadow(0 0 1px rgba(255, 255, 255, 0.45));
-  transition: transform 0.3s ease, filter 0.3s ease;
-}
-
-.header-tcet-svg:hover {
-  transform: scale(1.02);
-  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 26px rgba(201, 162, 75, 0.4)) drop-shadow(0 0 1.5px rgba(255, 255, 255, 0.65));
 }
 
 .header-v-divider {
   width: 1px;
-  height: 60px;
+  height: clamp(64px, 9vw, 112px);
   background: linear-gradient(180deg, transparent 0%, rgba(201, 162, 75, 0.5) 50%, transparent 100%);
   flex-shrink: 0;
 }
 
-@media (max-width: 900px) {
-  .header-brands-trio {
-    flex-direction: row;
-    flex-wrap: wrap;
-    justify-content: center;
+@media (max-width: 768px) {
+  .couture-header {
+    padding: 1.5rem 0.65rem 0.75rem;
+  }
+  .header-brands-duo {
+    flex-direction: column;
     align-items: center;
-    gap: 0.6rem clamp(0.6rem, 2.8vw, 1.4rem);
-    padding: 0.6rem 0.5rem;
+    justify-content: center;
+    gap: 1.1rem;
+    padding: 0.25rem 0;
   }
   .header-v-divider {
-    display: block;
-    height: 32px;
-    opacity: 0.4;
+    width: min(240px, 68vw);
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, rgba(201, 162, 75, 0.45) 50%, transparent 100%);
   }
-  .brand-entity {
-    gap: 0.45rem;
+  .institutional-logo-img {
+    width: min(92vw, 440px);
+    height: auto;
+    max-width: 92vw;
   }
-  .header-samanvay-logo {
-    width: 36px;
-    height: 36px;
-  }
-  .brand-samanvay .meta-title {
-    font-size: 0.85rem;
-  }
-  .brand-samanvay .meta-sub {
-    font-size: 0.52rem;
-  }
-  .tspdc-crest-img {
-    height: 36px;
-    max-width: 140px;
-  }
-  .header-tcet-svg {
-    height: 34px;
-    max-width: 130px;
-  }
-  .collab-kicker {
-    font-size: 0.52rem;
-  }
-  .brand-tcet {
-    align-items: center;
+  .tshse-logo-img {
+    width: min(94vw, 460px);
+    height: auto;
+    max-width: 94vw;
   }
 }
 
 .header-hairline-accent {
-  width: min(420px, 85vw);
+  width: min(680px, 88vw);
   height: 1px;
   background: linear-gradient(90deg, transparent 0%, rgba(201, 162, 75, 0.5) 50%, transparent 100%);
   margin-top: 0.35rem;
@@ -1628,8 +1536,6 @@ body:hover .cursor-ring { opacity: 1; }
     inset 0 -1px 1px rgba(90, 15, 26, 0.4),
     inset 0 0 60px rgba(11, 9, 7, 0.75);
   border-radius: 4px;
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
 }
 
 /* Dual-layer ornate gold corner brackets */
@@ -1717,6 +1623,7 @@ body:hover .cursor-ring { opacity: 1; }
 
 .ribbon-wave-group {
   transform-origin: center center;
+  will-change: transform;
   animation: upperRibbonWave 8s ease-in-out infinite alternate;
 }
 
@@ -1804,6 +1711,7 @@ body:hover .cursor-ring { opacity: 1; }
 
 .ribbon-wave-group-reverse {
   transform-origin: center center;
+  will-change: transform;
   animation: lowerRibbonWave 9s ease-in-out infinite alternate-reverse;
 }
 
@@ -1951,6 +1859,32 @@ body:hover .cursor-ring { opacity: 1; }
   letter-spacing: 0.06em;
   text-align: center;
   line-height: 1.3;
+}
+
+.venue-collab-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: center;
+  gap: 0.38rem;
+  margin-top: 0.15rem;
+  text-align: center;
+}
+
+.venue-collab-kicker {
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-gold);
+}
+
+.venue-collab-partner {
+  font-family: var(--font-cormorant);
+  font-size: clamp(1rem, 2vw, 1.25rem);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: #FFF3DC;
 }
 
 .venue-motto {
@@ -3171,6 +3105,19 @@ body:hover .cursor-ring { opacity: 1; }
   transform: translateY(-1px);
 }
 
+/* Disabled State for Ticket Actions (Prior to Authoritative Confirmation) */
+.ticket-actions button:disabled,
+.btn-ticket-primary:disabled,
+.btn-ticket-secondary:disabled,
+.btn-ticket-whatsapp:disabled {
+  opacity: 0.38 !important;
+  cursor: not-allowed !important;
+  pointer-events: none !important;
+  filter: grayscale(0.6) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+
 /* ==========================================================================
    SECTION D: FOOTER (QUICKSAND NORMAL TEXTS & VISIBLE MORLISSE WORDMARK)
    ========================================================================== */
@@ -3741,10 +3688,6 @@ body:hover .cursor-ring { opacity: 1; }
   .couture-header {
     padding: 2.2rem 1rem 0.8rem;
   }
-  .tspdc-crest-img {
-    height: clamp(68px, 18vw, 105px);
-    max-width: 88vw;
-  }
   .header-hairline-accent {
     width: 190px;
   }
@@ -4138,6 +4081,7 @@ body:hover .cursor-ring { opacity: 1; }
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 0.5rem;
   margin-bottom: 0.3rem;
 }
 
@@ -4148,6 +4092,8 @@ body:hover .cursor-ring { opacity: 1; }
   color: #DFC38A;
   font-size: 0.68rem;
   padding: 0.15rem 0.45rem;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: all 0.2s ease;
 }
@@ -4357,6 +4303,37 @@ body:hover .cursor-ring { opacity: 1; }
   color: #DFC38A;
 }
 
+.step-node.completed {
+  cursor: pointer;
+}
+
+.step-node.completed:hover .step-num {
+  transform: scale(1.06);
+  border-color: #FFF2D1;
+}
+
+/* Smooth entrance for active form step pane */
+.form-step-pane.active {
+  animation: stepPaneFadeIn 0.24s var(--ease-couture) both;
+}
+
+@keyframes stepPaneFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.couture-file-dropzone.drag-over {
+  border-color: #FFF2D1 !important;
+  background: rgba(201, 162, 75, 0.12) !important;
+  box-shadow: 0 0 22px rgba(201, 162, 75, 0.28);
+}
+
 .step-name {
   font-size: 0.88rem;
   font-weight: 600;
@@ -4427,7 +4404,8 @@ body:hover .cursor-ring { opacity: 1; }
 
 .btn-step-next,
 .btn-step-back {
-  padding: 0.75rem 1.5rem;
+  min-height: 46px;
+  padding: 0.78rem 1.5rem;
   border-radius: 4px;
   font-size: 0.88rem;
   font-weight: 700;
@@ -4494,10 +4472,19 @@ body:hover .cursor-ring { opacity: 1; }
   font-weight: 700;
 }
 
+.pc-inst-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+  margin: 1rem 0 0.8rem;
+}
+
 .pc-institution-name {
   font-size: clamp(1.4rem, 3.2vw, 1.85rem);
   color: #FFFFFF;
-  margin: 1rem 0 0.8rem;
+  margin: 0;
   font-weight: 600;
 }
 
@@ -4558,3 +4545,68 @@ body:hover .cursor-ring { opacity: 1; }
   color: #DFC38A;
   font-weight: 700;
 }
+
+/* ==========================================================================
+   PERFORMANCE & ACCESSIBILITY: PREFERS-REDUCED-MOTION SUPPORT
+   Preserves visual atmosphere and luxury styling while minimizing CPU/GPU load
+   and preventing vestibular disorientation.
+   ========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  /* Deactivate continuous ambient particle & flower cascades */
+  .floating-roses-svg-layer,
+  .gold-dust-canvas,
+  .preloader-dust-layer,
+  .camera-flare {
+    display: none !important;
+  }
+
+  /* Prevent infinite marquee ticker CPU wakeups */
+  .samanvay-flow-bar .flow-track {
+    animation: none !important;
+  }
+
+  /* Turn continuous shimmer sweeps into static high-contrast gold */
+  .medallion-shimmer,
+  .ticket-sheen-sweep,
+  .ticket-hologram-glint {
+    display: none !important;
+  }
+
+  .preloader-ambient-glow {
+    animation: none !important;
+    transform: translate(-50%, -50%) scale(1) !important;
+  }
+
+  .volumetric-spotlight-layer .spotlight-cone {
+    animation: none !important;
+    opacity: 0.25 !important;
+  }
+
+  .met-gala-curtain {
+    animation: none !important;
+  }
+
+  /* Keep essential interactive reveal transitions snappy and instant */
+  .envelope-viewport,
+  .invitation-main,
+  .preloader-overlay {
+    transition: opacity 0.15s ease-out !important;
+  }
+}
+
+/* GPU Compositor Layer Optimization for Mid-Range & Mobile Devices */
+.paparazzi-canvas,
+.camera-flash,
+.rsvp-card-flipper,
+.golden-ticket {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+

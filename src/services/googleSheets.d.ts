@@ -12,12 +12,12 @@ export interface SubmitDelegationParams {
   aclPhone: string;
   clPhotoFile?: File | null;
   aclPhotoFile?: File | null;
-  refId?: string;
+  idempotencyKey?: string;
   institutionSecret?: string;
 }
 
 export interface SubmitDelegationResult {
-  status: 'success' | 'duplicate' | 'error';
+  status: 'success' | 'duplicate' | 'exhausted' | 'busy' | 'error';
   refId: string;
   message: string;
   timestamp?: string;
@@ -28,6 +28,12 @@ export interface SubmitDelegationResult {
   aclPhone?: string;
 }
 
-export function fileToBase64(file: File): Promise<PhotoData | null>;
+export const MAX_IMAGE_FILE_SIZE: number;
+export const ALLOWED_IMAGE_TYPES: string[];
+export const ALLOWED_IMAGE_EXTENSIONS: string[];
 
+export function validateImageFile(file: File): boolean;
+export function fileToBase64(file: File): Promise<PhotoData | null>;
+export function generateMetGalaRefId(): string;
+export function generateIdempotencyKey(): string;
 export function submitDelegation(params: SubmitDelegationParams): Promise<SubmitDelegationResult>;

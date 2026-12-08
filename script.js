@@ -86,16 +86,27 @@ document.addEventListener('DOMContentLoaded', () => {
     function resize() {
       width = window.innerWidth;
       height = window.innerHeight;
-      // Cap DPR to 1.25 on mobile to drastically reduce GPU memory & fillrate overhead
-      dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.25 : 2);
+      // Cap DPR to 1.25 on mobile and 1.5 on desktop to drastically reduce GPU memory & fillrate overhead
+      dpr = Math.min(window.devicePixelRatio || 1, width < 768 ? 1.25 : 1.5);
       canvas.width = width * dpr;
       canvas.height = height * dpr;
       canvas.style.width = `${width}px`;
       canvas.style.height = `${height}px`;
-      ctx.scale(dpr, dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
-    window.addEventListener('resize', resize, { passive: true });
+    let resizeTimer = null;
+    function debouncedResize() {
+      if (resizeTimer) cancelAnimationFrame(resizeTimer);
+      resizeTimer = requestAnimationFrame(resize);
+    }
+    window.addEventListener('resize', debouncedResize, { passive: true });
     resize();
+
+    // Dynamically track prefers-reduced-motion system changes
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    motionQuery.addEventListener('change', (e) => {
+      config.prefersReducedMotion = e.matches;
+    });
 
     /* ==========================================================================
        AUTHENTIC CAMERA SNAPSHOT SHUTTER AUDIO ENGINE (REAL RECORDING)
@@ -103,17 +114,22 @@ document.addEventListener('DOMContentLoaded', () => {
     let shutterAudioBuffer = null;
     let isDecodingAudio = false;
 
-    // High-performance HTML5 Audio Pool for immediate zero-latency fallback
-    const HTML5_POOL_SIZE = 8;
+    // High-performance HTML5 Audio Pool initialized lazily on first user gesture
+    const HTML5_POOL_SIZE = 6;
     const html5ShutterPool = [];
-    for (let i = 0; i < HTML5_POOL_SIZE; i++) {
-      const audio = new Audio(SHUTTER_AUDIO_BASE64);
-      audio.preload = 'auto';
-      html5ShutterPool.push(audio);
-    }
     let html5PoolIndex = 0;
 
+    function ensureHtml5Pool() {
+      if (html5ShutterPool.length > 0) return;
+      for (let i = 0; i < HTML5_POOL_SIZE; i++) {
+        const audio = new Audio(SHUTTER_AUDIO_BASE64);
+        audio.preload = 'auto';
+        html5ShutterPool.push(audio);
+      }
+    }
+
     function initAudio() {
+      ensureHtml5Pool();
       if (!audioCtx) {
         const AudioClass = window.AudioContext || window.webkitAudioContext;
         if (AudioClass) {
@@ -527,26 +543,34 @@ document.addEventListener('DOMContentLoaded', () => {
     let mouseY = window.innerHeight / 2;
     let ringX = mouseX;
     let ringY = mouseY;
+    let cursorRaf = null;
+
+    function renderCursor() {
+      const dx = mouseX - ringX;
+      const dy = mouseY - ringY;
+      ringX += dx * 0.22;
+      ringY += dy * 0.22;
+      if (cursorRing) {
+        cursorRing.style.transform = `translate3d(${ringX}px, ${ringY}px, 0) translate(-50%, -50%)`;
+      }
+      // Idle cleanly when ring settles within subpixel precision
+      if (Math.abs(dx) > 0.15 || Math.abs(dy) > 0.15) {
+        cursorRaf = requestAnimationFrame(renderCursor);
+      } else {
+        cursorRaf = null;
+      }
+    }
 
     window.addEventListener('mousemove', (e) => {
       mouseX = e.clientX;
       mouseY = e.clientY;
       if (cursorDot) {
-        cursorDot.style.left = `${mouseX}px`;
-        cursorDot.style.top = `${mouseY}px`;
+        cursorDot.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0) translate(-50%, -50%)`;
+      }
+      if (!cursorRaf) {
+        cursorRaf = requestAnimationFrame(renderCursor);
       }
     }, { passive: true });
-
-    function renderCursor() {
-      ringX += (mouseX - ringX) * 0.18;
-      ringY += (mouseY - ringY) * 0.18;
-      if (cursorRing) {
-        cursorRing.style.left = `${ringX}px`;
-        cursorRing.style.top = `${ringY}px`;
-      }
-      requestAnimationFrame(renderCursor);
-    }
-    renderCursor();
 
     document.querySelectorAll('button, a, input, select, textarea, .envelope-3d, .evening-card').forEach((el) => {
       el.addEventListener('mouseenter', () => document.body.classList.add('cursor-hover'), { passive: true });
@@ -643,7 +667,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }));
 
     function loopDust() {
-      if (!dustActive) return;
+      if (!dustActive || document.hidden || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        dustAnimId = null;
+        return;
+      }
       dctx.clearRect(0, 0, dw, dh);
       particles.forEach(p => {
         p.x += p.speedX;
@@ -661,10 +688,18 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     loopDust();
 
+    const onDustVisibility = () => {
+      if (!document.hidden && dustActive && !dustAnimId) {
+        loopDust();
+      }
+    };
+    document.addEventListener('visibilitychange', onDustVisibility);
+
     stopDustLoop = () => {
       dustActive = false;
       if (dustAnimId) cancelAnimationFrame(dustAnimId);
       window.removeEventListener('resize', onDustResize);
+      document.removeEventListener('visibilitychange', onDustVisibility);
       dctx.clearRect(0, 0, dw, dh);
     };
   }
@@ -746,6 +781,7 @@ document.addEventListener('DOMContentLoaded', () => {
       ease: 'power2.out',
       onStart: () => {
         if (invitationMain) {
+          invitationMain.classList.remove('invitation-paused');
           invitationMain.style.pointerEvents = 'auto';
           invitationMain.style.opacity = '1';
         }
@@ -767,6 +803,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (envelopeStage) envelopeStage.style.display = 'none';
     stopDustLoop();
     if (invitationMain) {
+      invitationMain.classList.remove('invitation-paused');
       invitationMain.style.opacity = '1';
       invitationMain.style.pointerEvents = 'auto';
     }
@@ -838,8 +875,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const pcPreviewClPhone = document.getElementById('pc-preview-cl-phone');
   const pcPreviewAcl = document.getElementById('pc-preview-acl');
   const pcPreviewAclPhone = document.getElementById('pc-preview-acl-phone');
+  const pcEditCollege = document.getElementById('pc-edit-college');
   const pcEditCl = document.getElementById('pc-edit-cl');
   const pcEditAcl = document.getElementById('pc-edit-acl');
+
+  let currentStepIndex = 1;
 
   function setError(fieldId, msg) {
     const errSpan = document.getElementById(`err-${fieldId}`);
@@ -855,9 +895,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (input) input.classList.remove('input-error');
   }
 
+  function focusInvalidField(fieldId) {
+    const input = document.getElementById(fieldId);
+    if (input) {
+      input.focus({ preventScroll: true });
+      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
   function showStep(stepIndex) {
+    currentStepIndex = stepIndex;
     [stepPane1, stepPane2, stepPane3, stepPane4].forEach((pane, idx) => {
-      if (pane) pane.style.display = idx + 1 === stepIndex ? 'block' : 'none';
+      if (pane) {
+        const isTarget = idx + 1 === stepIndex;
+        pane.style.display = isTarget ? 'block' : 'none';
+        pane.classList.toggle('active', isTarget);
+      }
     });
     [stepNode1, stepNode2, stepNode3, stepNode4].forEach((node, idx) => {
       if (node) {
@@ -877,7 +930,28 @@ document.addEventListener('DOMContentLoaded', () => {
     if (mobileBanner && stepLabels[stepIndex - 1]) {
       mobileBanner.textContent = stepLabels[stepIndex - 1];
     }
+
+    // Keep step header comfortably visible on smaller screens when transitioning steps
+    const rsvpSection = document.getElementById('rsvp-section');
+    if (rsvpSection) {
+      const rect = rsvpSection.getBoundingClientRect();
+      if (rect.top < -80) {
+        rsvpSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
   }
+
+  // Allow clicking any previously completed step node to jump back effortlessly
+  [stepNode1, stepNode2, stepNode3, stepNode4].forEach((node, idx) => {
+    if (node) {
+      node.addEventListener('click', () => {
+        const targetStep = idx + 1;
+        if (targetStep < currentStepIndex) {
+          showStep(targetStep);
+        }
+      });
+    }
+  });
 
   // Live Place Card Synchronization
   function updatePlaceCard() {
@@ -898,8 +972,40 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  const DRAFT_KEY = 'samanvay_rsvp_draft';
+  function saveDraft() {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        college: collegeInput ? collegeInput.value : '',
+        clName: clNameInput ? clNameInput.value : '',
+        clPhone: clPhoneInput ? clPhoneInput.value : '',
+        aclName: aclNameInput ? aclNameInput.value : '',
+        aclPhone: aclPhoneInput ? aclPhoneInput.value : ''
+      }));
+    } catch (_) {}
+  }
+
+  function restoreDraft() {
+    try {
+      const raw = sessionStorage.getItem(DRAFT_KEY);
+      if (!raw) return;
+      const d = JSON.parse(raw);
+      if (collegeInput && d.college) collegeInput.value = d.college;
+      if (clNameInput && d.clName) clNameInput.value = d.clName;
+      if (clPhoneInput && d.clPhone) clPhoneInput.value = d.clPhone;
+      if (aclNameInput && d.aclName) aclNameInput.value = d.aclName;
+      if (aclPhoneInput && d.aclPhone) aclPhoneInput.value = d.aclPhone;
+      updatePlaceCard();
+    } catch (_) {}
+  }
+
   [collegeInput, clNameInput, clPhoneInput, aclNameInput, aclPhoneInput].forEach(inp => {
-    if (inp) inp.addEventListener('input', updatePlaceCard);
+    if (inp) {
+      inp.addEventListener('input', () => {
+        updatePlaceCard();
+        saveDraft();
+      });
+    }
   });
 
   // Clear errors dynamically on typing
@@ -907,43 +1013,86 @@ document.addEventListener('DOMContentLoaded', () => {
     if (inp) inp.addEventListener('input', () => clearError(inp.id));
   });
 
-  // Auto-clean phone numbers & clear errors on typing/pasting
+  // Auto-clean phone numbers & clear errors on typing/pasting (+91 or leading 0 handled smoothly)
   [clPhoneInput, aclPhoneInput].forEach(inp => {
     if (inp) {
       inp.addEventListener('input', () => {
         let val = inp.value.replace(/\D/g, '');
-        if (val.startsWith('91') && val.length === 12) {
+        if (val.startsWith('91') && val.length >= 12) {
           val = val.slice(2);
-        } else if (val.startsWith('0') && val.length === 11) {
+        } else if (val.startsWith('0') && val.length >= 11) {
           val = val.slice(1);
         }
         if (val.length > 10) val = val.slice(0, 10);
         inp.value = val;
         clearError(inp.id);
+        updatePlaceCard();
+        saveDraft();
       });
     }
   });
+  restoreDraft();
 
-  // Setup Photo Dropzones with Instant Thumbnail Previews
+  // Setup Photo Dropzones with Instant Thumbnail Previews & Strict 5MB Validation
   function setupPhotoDropzone(input, dropzone, content, previewStrip, previewThumb, meta, removeBtn, errId) {
     if (!input || !dropzone) return;
 
     input.addEventListener('change', () => {
       const file = input.files && input.files[0];
       if (file) {
+        // 1. Strict 5 MB Size Limit (matching backend decoded limit)
         if (file.size > 5 * 1024 * 1024) {
-          setError(errId, 'File size exceeds 5MB limit.');
+          const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+          setError(errId, `File "${file.name}" is ${sizeMb} MB, which exceeds the strict 5 MB limit.`);
           input.value = '';
           if (content) content.style.display = 'flex';
           if (previewStrip) previewStrip.style.display = 'none';
+          dropzone.classList.remove('has-file');
           return;
         }
+
+        // 2. Format Validation (MIME & extension check)
+        const allowedMime = ['image/jpeg', 'image/png', 'image/webp'];
+        const allowedExt = ['.jpg', '.jpeg', '.png', '.webp'];
+        const mime = (file.type || '').toLowerCase();
+        const ext = file.name.substring(file.name.lastIndexOf('.')).toLowerCase();
+
+        if (!allowedMime.includes(mime) && !allowedExt.includes(ext)) {
+          setError(errId, `Unsupported format "${file.name}". Please upload a JPG, PNG, or WebP image.`);
+          input.value = '';
+          if (content) content.style.display = 'flex';
+          if (previewStrip) previewStrip.style.display = 'none';
+          dropzone.classList.remove('has-file');
+          return;
+        }
+
         clearError(errId);
         if (meta) meta.textContent = `${file.name} (${(file.size / 1024).toFixed(0)} KB)`;
+
         if (previewThumb) {
           const reader = new FileReader();
           reader.onload = (e) => {
-            previewThumb.src = e.target.result;
+            const dataUrl = e.target && e.target.result;
+            // Verify image renders and is not corrupted
+            const testImg = new Image();
+            testImg.onload = () => {
+              previewThumb.src = dataUrl;
+            };
+            testImg.onerror = () => {
+              setError(errId, `File "${file.name}" is corrupted and cannot be displayed as an image.`);
+              input.value = '';
+              if (content) content.style.display = 'flex';
+              if (previewStrip) previewStrip.style.display = 'none';
+              dropzone.classList.remove('has-file');
+            };
+            testImg.src = dataUrl;
+          };
+          reader.onerror = () => {
+            setError(errId, `Could not read file "${file.name}". Please select another image.`);
+            input.value = '';
+            if (content) content.style.display = 'flex';
+            if (previewStrip) previewStrip.style.display = 'none';
+            dropzone.classList.remove('has-file');
           };
           reader.readAsDataURL(file);
         }
@@ -961,12 +1110,33 @@ document.addEventListener('DOMContentLoaded', () => {
       removeBtn.addEventListener('click', (e) => {
         e.stopPropagation();
         input.value = '';
+        if (previewThumb) previewThumb.src = '';
         if (content) content.style.display = 'flex';
         if (previewStrip) previewStrip.style.display = 'none';
         dropzone.classList.remove('has-file');
         clearError(errId);
       });
     }
+
+    // Native drag-and-drop highlight and file drop support
+    dropzone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('drag-over');
+    });
+    dropzone.addEventListener('dragleave', () => {
+      dropzone.classList.remove('drag-over');
+    });
+    dropzone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dropzone.classList.remove('drag-over');
+      const droppedFiles = e.dataTransfer && e.dataTransfer.files;
+      if (droppedFiles && droppedFiles.length > 0) {
+        const dt = new DataTransfer();
+        dt.items.add(droppedFiles[0]);
+        input.files = dt.files;
+        input.dispatchEvent(new Event('change'));
+      }
+    });
   }
 
   setupPhotoDropzone(clPhotoInput, clPhotoDropzone, clDropzoneContent, clPreviewStrip, clPreviewThumb, clThumbMeta, clRemoveThumb, 'cl_photo');
@@ -978,6 +1148,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const val = collegeInput ? collegeInput.value.trim() : '';
       if (!val || val.length < 3) {
         setError('college_name', 'Please select or enter your institution name (minimum 3 letters).');
+        focusInvalidField('college_name');
         return;
       }
       clearError('college_name');
@@ -993,27 +1164,29 @@ document.addEventListener('DOMContentLoaded', () => {
   // Step 2 Validation -> Next
   if (btnToStep3) {
     btnToStep3.addEventListener('click', () => {
-      let valid = true;
+      let firstInvalid = null;
       const clName = clNameInput ? clNameInput.value.trim() : '';
       const clPhone = clPhoneInput ? clPhoneInput.value.replace(/\D/g, '') : '';
 
       if (!clName || clName.length < 2) {
         setError('cl_name', 'Please enter Contingent Leader’s full name.');
-        valid = false;
+        firstInvalid = firstInvalid || 'cl_name';
       } else {
         clearError('cl_name');
       }
 
       if (!clPhone || !/^[6-9]\d{9}$/.test(clPhone)) {
         setError('cl_phone', 'Enter a valid 10-digit Indian mobile number starting with 6, 7, 8, or 9.');
-        valid = false;
+        firstInvalid = firstInvalid || 'cl_phone';
       } else {
         clearError('cl_phone');
       }
 
-      if (valid) {
+      if (!firstInvalid) {
         showStep(3);
         if (aclNameInput) aclNameInput.focus();
+      } else {
+        focusInvalidField(firstInvalid);
       }
     });
   }
@@ -1025,32 +1198,34 @@ document.addEventListener('DOMContentLoaded', () => {
   // Step 3 Validation -> Review
   if (btnToStep4) {
     btnToStep4.addEventListener('click', () => {
-      let valid = true;
+      let firstInvalid = null;
       const aclName = aclNameInput ? aclNameInput.value.trim() : '';
       const aclPhone = aclPhoneInput ? aclPhoneInput.value.replace(/\D/g, '') : '';
       const clPhone = clPhoneInput ? clPhoneInput.value.replace(/\D/g, '') : '';
 
       if (!aclName || aclName.length < 2) {
         setError('acl_name', 'Please enter Assistant Contingent Leader’s full name.');
-        valid = false;
+        firstInvalid = firstInvalid || 'acl_name';
       } else {
         clearError('acl_name');
       }
 
       if (!aclPhone || !/^[6-9]\d{9}$/.test(aclPhone)) {
         setError('acl_phone', 'Enter a valid 10-digit mobile number.');
-        valid = false;
+        firstInvalid = firstInvalid || 'acl_phone';
       } else if (aclPhone === clPhone) {
         setError('acl_phone', 'CL and ACL contact numbers must be distinct for accreditation.');
-        valid = false;
+        firstInvalid = firstInvalid || 'acl_phone';
       } else {
         clearError('acl_phone');
       }
 
-      if (valid) {
+      if (!firstInvalid) {
         updatePlaceCard();
         showStep(4);
         Paparazzi.fire({ power: 1.3, hero: true });
+      } else {
+        focusInvalidField(firstInvalid);
       }
     });
   }
@@ -1101,7 +1276,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Quick Edit delegates on Place Card
+  // Quick Edit college & delegates on Place Card
+  if (pcEditCollege) {
+    pcEditCollege.addEventListener('click', () => {
+      showStep(1);
+      setTimeout(() => collegeInput?.focus(), 150);
+    });
+  }
   if (pcEditCl) {
     pcEditCl.addEventListener('click', () => {
       showStep(2);
@@ -1153,7 +1334,23 @@ document.addEventListener('DOMContentLoaded', () => {
     observer.observe(rsvpSection);
   }
 
-  /* Form Submission & 3D Ticket Flip */
+  /* ==========================================================================
+     7. PRODUCTION REGISTRATION STATE MACHINE & 3D TICKET ACCREDITATION
+     ========================================================================== */
+  const RegistrationState = Object.freeze({
+    IDLE: 'IDLE',
+    VALIDATING: 'VALIDATING',
+    SUBMITTING: 'SUBMITTING',
+    VERIFYING: 'VERIFYING',
+    CONFIRMED: 'CONFIRMED',
+    FAILED: 'FAILED',
+    RETRYABLE: 'RETRYABLE'
+  });
+
+  let currentRegistrationState = RegistrationState.IDLE;
+  let activeIdempotencyKey = null;
+  let confirmedRegistration = null;
+
   const rsvpFlipper = document.getElementById('rsvp-card-flipper');
   const submitBtn = document.getElementById('submit-rsvp-btn');
   const globalError = document.getElementById('form-global-error');
@@ -1165,44 +1362,69 @@ document.addEventListener('DOMContentLoaded', () => {
   const ticketAclDisplay = document.getElementById('ticket-acl-display');
   const ticketAclPhoneDisplay = document.getElementById('ticket-acl-phone-display');
 
-  let currentDelegationData = null;
+  const downloadPngBtn = document.getElementById('download-pass-png-btn');
+  const downloadIcsBtn = document.getElementById('download-ics-btn');
+  const shareWhatsAppBtn = document.getElementById('share-whatsapp-btn');
+
+  // Controls activation of Pass Actions: only allowed when registration is CONFIRMED
+  const enableTicketActions = (enabled) => {
+    if (downloadPngBtn) downloadPngBtn.disabled = !enabled;
+    if (downloadIcsBtn) downloadIcsBtn.disabled = !enabled;
+    if (shareWhatsAppBtn) shareWhatsAppBtn.disabled = !enabled;
+  };
+
+  // Populates Golden VIP Ticket strictly from authoritative backend data
+  const renderTicket = (data) => {
+    if (!data || !data.refId) return;
+    if (ticketRefId) ticketRefId.textContent = data.refId;
+    if (ticketCollegeDisplay) ticketCollegeDisplay.textContent = data.college || '';
+    if (ticketClDisplay) ticketClDisplay.textContent = data.clName || '';
+    if (ticketClPhoneDisplay) ticketClPhoneDisplay.textContent = data.clPhone ? `+91 ${data.clPhone}` : '';
+    if (ticketAclDisplay) ticketAclDisplay.textContent = data.aclName || '';
+    if (ticketAclPhoneDisplay) ticketAclPhoneDisplay.textContent = data.aclPhone ? `+91 ${data.aclPhone}` : '';
+  };
+
+  // Restores confirmed delegation strictly from sessionStorage if verified
+  const restoreStoredRegistration = () => {
+    try {
+      const stored = sessionStorage.getItem('samanvay_confirmed_registration');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (parsed && parsed.status === 'CONFIRMED' && parsed.refId && /^METGALA-VIP-CL-(199|2\d\d)$/.test(parsed.refId)) {
+          confirmedRegistration = parsed;
+          currentRegistrationState = RegistrationState.CONFIRMED;
+          renderTicket(parsed);
+          enableTicketActions(true);
+          if (rsvpFlipper) rsvpFlipper.classList.add('flipped');
+        }
+      }
+    } catch (_) {}
+  };
+  restoreStoredRegistration();
+
+  // Retrieves verified delegation data ONLY: never falls back to DOM or fabricated data
+  const getActiveDelegationData = () => {
+    if (confirmedRegistration && confirmedRegistration.refId) {
+      return confirmedRegistration;
+    }
+    return null;
+  };
 
   if (rsvpForm) {
     rsvpForm.addEventListener('submit', async (e) => {
       e.preventDefault();
 
+      // Prevent simultaneous submissions if already in-flight
+      if (currentRegistrationState === RegistrationState.SUBMITTING || currentRegistrationState === RegistrationState.VERIFYING) {
+        return;
+      }
+
+      // 1. VALIDATING PHASE
+      currentRegistrationState = RegistrationState.VALIDATING;
+
       if (globalError) {
         globalError.style.display = 'none';
         globalError.textContent = '';
-      }
-
-      const loadingTimers = [];
-      const btnTextEl = submitBtn ? submitBtn.querySelector('.btn-text') : null;
-
-      if (submitBtn) {
-        submitBtn.classList.add('loading');
-        submitBtn.disabled = true;
-        if (btnTextEl) {
-          btnTextEl.dataset.original = btnTextEl.textContent;
-          btnTextEl.textContent = 'Registering Your College...';
-        }
-      }
-      if (btnBackToStep3) {
-        btnBackToStep3.disabled = true;
-      }
-
-      // Progressive reassurance feedback so user knows the submission is actively proceeding
-      if (btnTextEl) {
-        loadingTimers.push(setTimeout(() => {
-          if (submitBtn && submitBtn.classList.contains('loading')) {
-            btnTextEl.textContent = 'Saving Delegation Details...';
-          }
-        }, 1200));
-        loadingTimers.push(setTimeout(() => {
-          if (submitBtn && submitBtn.classList.contains('loading')) {
-            btnTextEl.textContent = 'Generating Your VIP Passes...';
-          }
-        }, 2500));
       }
 
       const college = collegeInput ? collegeInput.value.trim() : '';
@@ -1214,20 +1436,125 @@ document.addEventListener('DOMContentLoaded', () => {
       const aclPhotoFile = aclPhotoInput && aclPhotoInput.files && aclPhotoInput.files[0] ? aclPhotoInput.files[0] : null;
       const institutionSecret = honeypotInput ? honeypotInput.value : '';
 
+      // Validate required fields before initiating network dispatch
+      let valid = true;
+      if (!college || college.length < 3) {
+        setError('college_name', 'Please enter a valid institution / college name (minimum 3 characters).');
+        valid = false;
+      }
+      if (!clName || clName.length < 2) {
+        setError('cl_name', 'Please enter Contingent Leader’s full name.');
+        valid = false;
+      }
+      const cleanClPhone = clPhone.replace(/\D/g, '').slice(-10);
+      if (!cleanClPhone || !/^[6-9]\d{9}$/.test(cleanClPhone)) {
+        setError('cl_phone', 'Please enter a valid 10-digit Indian mobile number (starts with 6, 7, 8, or 9).');
+        valid = false;
+      }
+      if (!aclName || aclName.length < 2) {
+        setError('acl_name', 'Please enter Assistant Contingent Leader’s full name.');
+        valid = false;
+      }
+      const cleanAclPhone = aclPhone.replace(/\D/g, '').slice(-10);
+      if (!cleanAclPhone || !/^[6-9]\d{9}$/.test(cleanAclPhone)) {
+        setError('acl_phone', 'Please enter a valid 10-digit Indian mobile number (starts with 6, 7, 8, or 9).');
+        valid = false;
+      }
+      if (cleanClPhone && cleanAclPhone && cleanClPhone === cleanAclPhone) {
+        setError('acl_phone', 'Contingent Leader and Assistant Leader numbers must be distinct.');
+        valid = false;
+      }
+
+      if (!valid) {
+        currentRegistrationState = RegistrationState.IDLE;
+        return;
+      }
+
+      // Maintain active idempotency key for safe retries, or create a new one on fresh attempts
+      if (!activeIdempotencyKey) {
+        // Will be generated inside submitDelegation or assigned here
+        activeIdempotencyKey = `METGALA-IDEM-${Date.now()}-${Math.random().toString(36).substring(2, 10)}`;
+      }
+
+      // 2. SUBMITTING PHASE
+      currentRegistrationState = RegistrationState.SUBMITTING;
+      const loadingTimers = [];
+      const btnTextEl = submitBtn ? submitBtn.querySelector('.btn-text') : null;
+      const originalBtnText = btnTextEl ? (btnTextEl.dataset.original || btnTextEl.textContent) : 'Confirm Accreditation & Issue VIP Passes';
+
+      if (submitBtn) {
+        submitBtn.classList.add('loading');
+        submitBtn.disabled = true;
+        if (btnTextEl) {
+          btnTextEl.dataset.original = originalBtnText;
+          btnTextEl.textContent = 'Registering Your College...';
+        }
+      }
+      if (btnBackToStep3) {
+        btnBackToStep3.disabled = true;
+      }
+
+      // Progressive reassurance feedback
+      if (btnTextEl) {
+        loadingTimers.push(setTimeout(() => {
+          if (currentRegistrationState === RegistrationState.SUBMITTING && submitBtn && submitBtn.classList.contains('loading')) {
+            btnTextEl.textContent = 'Allocating VIP Accreditation...';
+          }
+        }, 1500));
+        loadingTimers.push(setTimeout(() => {
+          if (currentRegistrationState === RegistrationState.SUBMITTING && submitBtn && submitBtn.classList.contains('loading')) {
+            btnTextEl.textContent = 'Confirming Conclave Secretariat Record...';
+          }
+        }, 4000));
+      }
+
       try {
         const result = await submitDelegation({
           college,
           clName,
-          clPhone,
+          clPhone: cleanClPhone,
           aclName,
-          aclPhone,
+          aclPhone: cleanAclPhone,
           clPhotoFile,
           aclPhotoFile,
+          idempotencyKey: activeIdempotencyKey,
           institutionSecret
         });
 
-        // 1. Handle Duplicate Registration Gracefully
+        loadingTimers.forEach(t => clearTimeout(t));
+
+        // 3. VERIFYING PHASE
+        currentRegistrationState = RegistrationState.VERIFYING;
+
+        // A. Handle Conclave Capacity Exhaustion
+        if (result.status === 'exhausted') {
+          currentRegistrationState = RegistrationState.FAILED;
+          if (submitBtn) {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+            if (btnTextEl) btnTextEl.textContent = originalBtnText;
+          }
+          if (btnBackToStep3) btnBackToStep3.disabled = false;
+
+          if (globalError) {
+            globalError.className = 'form-global-error warning font-quicksand';
+            globalError.innerHTML = `<strong>✦ Conclave Capacity Reached:</strong> ${result.message || 'All 101 VIP Credential allocations (IDs 199-299) have been granted.'}<br><p style="margin-top:0.6rem;font-size:0.8rem;color:#E6DCB8;">For delegation inquiries or observer accreditations, please contact the festival secretariat at <strong>samanvay@tspdc.in</strong> or <strong>+91 93215 21258</strong>.</p>`;
+            globalError.style.display = 'block';
+            globalError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+          return;
+        }
+
+        // B. Handle Duplicate Registration Gracefully
         if (result.status === 'duplicate') {
+          currentRegistrationState = RegistrationState.FAILED;
+          if (submitBtn) {
+            submitBtn.classList.remove('loading');
+            submitBtn.disabled = false;
+            if (btnTextEl) btnTextEl.textContent = originalBtnText;
+          }
+          if (btnBackToStep3) btnBackToStep3.disabled = false;
+
           if (globalError) {
             globalError.className = 'form-global-error warning font-quicksand';
             globalError.innerHTML = `<strong>✦ Delegation Already Accredited:</strong> ${result.message}<br><button type="button" id="btn-view-existing-ticket" class="font-quicksand" style="margin-top:0.8rem;padding:0.45rem 1.2rem;border-radius:4px;background:#C9A24B;color:#150A10;font-weight:700;font-size:0.82rem;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:0.4rem;">✦ View Issued VIP Pass &amp; Credentials →</button>`;
@@ -1237,14 +1564,24 @@ document.addEventListener('DOMContentLoaded', () => {
             const viewBtn = document.getElementById('btn-view-existing-ticket');
             if (viewBtn) {
               viewBtn.addEventListener('click', () => {
-                const refId = result.refId || 'METGALA-VIP-CL-042';
-                currentDelegationData = { college, clName, clPhone, aclName, aclPhone, refId };
-                if (ticketRefId) ticketRefId.textContent = refId;
-                if (ticketCollegeDisplay) ticketCollegeDisplay.textContent = college;
-                if (ticketClDisplay) ticketClDisplay.textContent = clName;
-                if (ticketClPhoneDisplay) ticketClPhoneDisplay.textContent = `+91 ${clPhone}`;
-                if (ticketAclDisplay) ticketAclDisplay.textContent = aclName;
-                if (ticketAclPhoneDisplay) ticketAclPhoneDisplay.textContent = `+91 ${aclPhone}`;
+                const confirmedRef = result.refId;
+                confirmedRegistration = {
+                  status: 'CONFIRMED',
+                  refId: confirmedRef,
+                  college,
+                  clName,
+                  clPhone: cleanClPhone,
+                  aclName,
+                  aclPhone: cleanAclPhone,
+                  timestamp: new Date().toISOString()
+                };
+                try {
+                  sessionStorage.setItem('samanvay_confirmed_registration', JSON.stringify(confirmedRegistration));
+                } catch (_) {}
+
+                renderTicket(confirmedRegistration);
+                enableTicketActions(true);
+
                 if (rsvpFlipper) {
                   rsvpFlipper.classList.add('flipped');
                   const rsvpSection = document.getElementById('rsvp-section');
@@ -1256,19 +1593,43 @@ document.addEventListener('DOMContentLoaded', () => {
           return;
         }
 
-        // 2. Handle Confirmed Successful Registration
-        const refId = result.refId;
-        currentDelegationData = { college, clName, clPhone, aclName, aclPhone, refId };
+        // C. Verify Authoritative Success & ID Format
+        if (result.status !== 'success' || !result.refId) {
+          throw new Error(result.message || 'Server did not return a verified accreditation reference.');
+        }
 
-        // Populate Shining Golden Ticket Back
-        if (ticketRefId) ticketRefId.textContent = refId;
-        if (ticketCollegeDisplay) ticketCollegeDisplay.textContent = college;
-        if (ticketClDisplay) ticketClDisplay.textContent = clName;
-        if (ticketClPhoneDisplay) ticketClPhoneDisplay.textContent = `+91 ${clPhone}`;
-        if (ticketAclDisplay) ticketAclDisplay.textContent = aclName;
-        if (ticketAclPhoneDisplay) ticketAclPhoneDisplay.textContent = `+91 ${aclPhone}`;
+        // 4. CONFIRMED PHASE
+        currentRegistrationState = RegistrationState.CONFIRMED;
 
-        // 3D Flip
+        confirmedRegistration = {
+          status: 'CONFIRMED',
+          refId: result.refId,
+          college: result.college || college,
+          clName: result.clName || clName,
+          clPhone: result.clPhone || cleanClPhone,
+          aclName: result.aclName || aclName,
+          aclPhone: result.aclPhone || cleanAclPhone,
+          timestamp: result.timestamp || new Date().toISOString()
+        };
+
+        try {
+          sessionStorage.setItem('samanvay_confirmed_registration', JSON.stringify(confirmedRegistration));
+        } catch (_) {}
+
+        // Clear active idempotency key since submission succeeded
+        activeIdempotencyKey = null;
+
+        // Render ticket strictly with backend-assigned refId
+        renderTicket(confirmedRegistration);
+        enableTicketActions(true);
+
+        if (submitBtn) {
+          submitBtn.classList.remove('loading');
+          submitBtn.disabled = true;
+          if (btnTextEl) btnTextEl.textContent = 'Accreditation Confirmed ✓';
+        }
+
+        // Flip 3D Card
         if (rsvpFlipper) {
           rsvpFlipper.classList.add('flipped');
           const rsvpSection = document.getElementById('rsvp-section');
@@ -1280,7 +1641,7 @@ document.addEventListener('DOMContentLoaded', () => {
         // Confetti & Hero Paparazzi Barrage
         if (typeof confetti === 'function') {
           confetti({
-            particleCount: 80,
+            particleCount: 85,
             spread: 70,
             origin: { y: 0.65 },
             colors: ['#C9A24B', '#DFC38A', '#5A0F1A', '#FFF3DC']
@@ -1288,32 +1649,61 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         Paparazzi.burst(18, 2800);
 
-        // Reset Form & File Previews
+        // Reset form inputs & draft safely
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
         rsvpForm.reset();
         if (clPhotoDropzone) clPhotoDropzone.classList.remove('has-file');
         if (aclPhotoDropzone) aclPhotoDropzone.classList.remove('has-file');
-        if (clFileName) clFileName.textContent = 'Click to choose or drag ID card photo (Max 5MB • JPG, PNG, WebP)';
-        if (aclFileName) aclFileName.textContent = 'Click to choose or drag ID card photo (Max 5MB • JPG, PNG, WebP)';
+        if (clPreviewStrip) clPreviewStrip.style.display = 'none';
+        if (clDropzoneContent) clDropzoneContent.style.display = 'flex';
+        if (aclPreviewStrip) aclPreviewStrip.style.display = 'none';
+        if (aclDropzoneContent) aclDropzoneContent.style.display = 'flex';
 
       } catch (err) {
-        // 3. Handle Failure: display clear error, preserve all entered data
-        if (globalError) {
-          globalError.className = 'form-global-error font-quicksand';
-          globalError.textContent = `Accreditation could not be submitted: ${err.message}. Your entered information is preserved. Please retry.`;
-          globalError.style.display = 'block';
-          globalError.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        }
-      } finally {
         loadingTimers.forEach(t => clearTimeout(t));
+
         if (submitBtn) {
           submitBtn.classList.remove('loading');
-          submitBtn.disabled = false;
-          if (btnTextEl) {
-            btnTextEl.textContent = btnTextEl.dataset.original || 'Confirm Attendance & Issue VIP Pass';
-          }
         }
         if (btnBackToStep3) {
           btnBackToStep3.disabled = false;
+        }
+
+        // Determine if error is retryable (network timeout, connection drop, server busy)
+        const isRetryable = err.isRetryable ||
+          (err.message && (
+            err.message.includes('timed out') ||
+            err.message.includes('Network') ||
+            err.message.includes('busy') ||
+            err.message.includes('retry') ||
+            err.message.includes('concurrent')
+          ));
+
+        if (isRetryable) {
+          currentRegistrationState = RegistrationState.RETRYABLE;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            if (btnTextEl) btnTextEl.textContent = '✦ Retry Accreditation Submission';
+          }
+          if (globalError) {
+            globalError.className = 'form-global-error warning font-quicksand';
+            globalError.innerHTML = `<strong>✦ Network Timeout / Uncertainty:</strong> ${err.message}<br><span style="margin-top:0.4rem;display:inline-block;color:#E6DCB8;font-size:0.8rem;">Your details have been preserved. Click <strong>"Retry Accreditation Submission"</strong> below to securely verify or complete your registration using your existing request key.</span>`;
+            globalError.style.display = 'block';
+            globalError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        } else {
+          currentRegistrationState = RegistrationState.FAILED;
+          activeIdempotencyKey = null; // Reset on fatal validation errors
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            if (btnTextEl) btnTextEl.textContent = originalBtnText;
+          }
+          if (globalError) {
+            globalError.className = 'form-global-error font-quicksand';
+            globalError.textContent = `Accreditation could not be submitted: ${err.message}. Please review your details and retry.`;
+            globalError.style.display = 'block';
+            globalError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
         }
       }
     });
@@ -1321,214 +1711,442 @@ document.addEventListener('DOMContentLoaded', () => {
 
   /* ==========================================================================
      8. PASS ACTIONS: DOWNLOAD PNG, ADD TO CALENDAR, WHATSAPP SHARE
+     Strictly rendered from verified backend data only.
      ========================================================================== */
-  const downloadPngBtn = document.getElementById('download-pass-png-btn');
-  const downloadIcsBtn = document.getElementById('download-ics-btn');
-  const shareWhatsAppBtn = document.getElementById('share-whatsapp-btn');
-  // Canvas High-Res VIP Pass Generator with Official Samanvay & TSPDC Emblems
+
+  // Canvas High-Res VIP Pass Generator (1600x900 Senior Editorial Couture Edition)
   if (downloadPngBtn) {
     downloadPngBtn.addEventListener('click', async () => {
-      if (!currentDelegationData) return;
+      const data = getActiveDelegationData();
+      if (!data || currentRegistrationState !== RegistrationState.CONFIRMED) {
+        alert('VIP Pass can only be generated after accreditation is confirmed by the secretariat.');
+        return;
+      }
 
-      const offscreen = document.createElement('canvas');
-      offscreen.width = 1200;
-      offscreen.height = 675;
-      const octx = offscreen.getContext('2d');
-      if (!octx) return;
+      const btnSpan = downloadPngBtn.querySelector('span');
+      const originalText = btnSpan ? btnSpan.textContent : 'Download VIP Pass (PNG)';
 
-      // Background Obsidian & Velvet Radial Gradient
-      const bgGrad = octx.createRadialGradient(600, 337, 50, 600, 337, 650);
-      bgGrad.addColorStop(0, '#26121E');
-      bgGrad.addColorStop(0.5, '#120A12');
-      bgGrad.addColorStop(1, '#060406');
-      octx.fillStyle = bgGrad;
-      octx.fillRect(0, 0, 1200, 675);
+      if (btnSpan) btnSpan.textContent = 'Crafting VIP Pass...';
+      downloadPngBtn.disabled = true;
 
-      // Outer & Inner Gold Hairline Borders
-      octx.strokeStyle = '#C9A24B';
-      octx.lineWidth = 3;
-      octx.strokeRect(28, 28, 1144, 619);
-      octx.lineWidth = 1;
-      octx.strokeStyle = 'rgba(255, 243, 220, 0.45)';
-      octx.strokeRect(38, 38, 1124, 599);
+      try {
+        // Ensure Google Fonts (Cormorant Garamond, Cinzel, Montserrat) are loaded before drawing
+        if (document.fonts && document.fonts.ready) {
+          await Promise.race([
+            document.fonts.ready,
+            new Promise((r) => setTimeout(r, 1500))
+          ]);
+        }
 
-      // Helper to asynchronously load image assets for high-res drawing
-      const loadImage = (src) => new Promise((resolve) => {
-        const img = new Image();
-        img.crossOrigin = 'anonymous';
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
-        img.src = src;
-      });
+        const W = 1600;
+        const H = 900;
+        const offscreen = document.createElement('canvas');
+        offscreen.width = W;
+        offscreen.height = H;
+        const octx = offscreen.getContext('2d');
+        if (!octx) throw new Error('Canvas 2D context not available');
 
-      const [samanvayImg, tspdcImg] = await Promise.all([
-        loadImage('assets/samanvay-official-logo.jpg'),
-        loadImage('assets/tspdc-crest-vertical.png')
-      ]);
+        // Helper: rounded rectangle path
+        const roundRect = (x, y, w, h, r) => {
+          octx.beginPath();
+          octx.moveTo(x + r, y);
+          octx.lineTo(x + w - r, y);
+          octx.quadraticCurveTo(x + w, y, x + w, y + r);
+          octx.lineTo(x + w, y + h - r);
+          octx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          octx.lineTo(x + r, y + h);
+          octx.quadraticCurveTo(x, y + h, x, y + h - r);
+          octx.lineTo(x, y + r);
+          octx.quadraticCurveTo(x, y, x + r, y);
+          octx.closePath();
+        };
 
-      // Draw Official Samanvay Emblem (Top-Left, Enlarged & Luxury Bezel)
-      if (samanvayImg) {
+        // Helper: fit text within maxWidth by scaling font size down gracefully
+        const drawFittedText = (text, x, y, maxWidth, baseSize, minSize, fontTemplate, color) => {
+          let size = baseSize;
+          octx.fillStyle = color;
+          while (size > minSize) {
+            octx.font = fontTemplate.replace('{size}', String(size));
+            if (octx.measureText(text).width <= maxWidth) break;
+            size -= 2;
+          }
+          octx.font = fontTemplate.replace('{size}', String(size));
+          octx.fillText(text, x, y);
+        };
+
+        // 1. Rich Obsidian & Bordeaux Velvet Background
+        const bgGrad = octx.createRadialGradient(W / 2, H * 0.38, 40, W / 2, H / 2, 920);
+        bgGrad.addColorStop(0, '#2B101E');
+        bgGrad.addColorStop(0.45, '#130911');
+        bgGrad.addColorStop(1, '#060406');
+        octx.fillStyle = bgGrad;
+        octx.fillRect(0, 0, W, H);
+
+        // Subtle warm golden spotlight halo behind center typography
+        const haloGrad = octx.createRadialGradient(W / 2, 230, 10, W / 2, 230, 460);
+        haloGrad.addColorStop(0, 'rgba(201, 162, 75, 0.14)');
+        haloGrad.addColorStop(0.6, 'rgba(201, 162, 75, 0.04)');
+        haloGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        octx.fillStyle = haloGrad;
+        octx.fillRect(0, 0, W, H);
+
+        // Subtle Art-Deco diagonal gold guilloche lattice
         octx.save();
-        octx.beginPath();
-        octx.arc(140, 120, 60, 0, Math.PI * 2);
-        octx.closePath();
-        octx.clip();
-        octx.drawImage(samanvayImg, 80, 60, 120, 120);
+        octx.strokeStyle = 'rgba(201, 162, 75, 0.032)';
+        octx.lineWidth = 1;
+        for (let i = -H; i < W + H; i += 44) {
+          octx.beginPath();
+          octx.moveTo(i, 0);
+          octx.lineTo(i + H * 0.6, H);
+          octx.stroke();
+        }
         octx.restore();
 
-        octx.strokeStyle = '#DFC38A';
+        // 2. Outer & Inner Couture Double Borders + Corner Brackets
+        octx.strokeStyle = 'rgba(201, 162, 75, 0.78)';
+        octx.lineWidth = 2;
+        octx.strokeRect(32, 32, W - 64, H - 64);
+
+        octx.strokeStyle = 'rgba(255, 243, 220, 0.24)';
+        octx.lineWidth = 1;
+        octx.strokeRect(46, 46, W - 92, H - 92);
+
+        // Four ornate 24K gold L-corner accents
+        octx.strokeStyle = '#FFE6A3';
         octx.lineWidth = 3;
-        octx.beginPath();
-        octx.arc(140, 120, 60, 0, Math.PI * 2);
+        const cLen = 28;
+        const corners = [
+          [32, 32, 1, 1],
+          [W - 32, 32, -1, 1],
+          [32, H - 32, 1, -1],
+          [W - 32, H - 32, -1, -1]
+        ];
+        corners.forEach(([cx, cy, dx, dy]) => {
+          octx.beginPath();
+          octx.moveTo(cx, cy + dy * cLen);
+          octx.lineTo(cx, cy);
+          octx.lineTo(cx + dx * cLen, cy);
+          octx.stroke();
+        });
+
+        // Helper to safely load or reuse DOM image assets
+        const getDrawableImage = (selector, fallbackSrc) => {
+          return new Promise((resolve) => {
+            const el = document.querySelector(selector);
+            if (el && el.complete && el.naturalWidth > 0) {
+              resolve(el);
+              return;
+            }
+            const src = (el && (el.currentSrc || el.src)) || fallbackSrc;
+            if (!src) {
+              resolve(null);
+              return;
+            }
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            img.onload = () => resolve(img);
+            img.onerror = () => resolve(el && el.naturalWidth > 0 ? el : null);
+            img.src = src;
+          });
+        };
+
+        const [tshseImg, tspdcImg] = await Promise.all([
+          getDrawableImage('.tshse-logo-img', 'assets/TSHSE_logo_transparent.png'),
+          getDrawableImage('.tspdc-crest-img', 'assets/TSPDC_logo_transparent.png')
+        ]);
+
+        // Helper: draw image preserving authentic aspect ratio with soft legibility aura
+        const drawLogoProportional = (img, boxX, boxY, maxW, maxH, alignRight = false) => {
+          if (!img || !img.naturalWidth || !img.naturalHeight) return;
+          const ratio = img.naturalWidth / img.naturalHeight;
+          let drawH = maxH;
+          let drawW = drawH * ratio;
+          if (drawW > maxW) {
+            drawW = maxW;
+            drawH = drawW / ratio;
+          }
+          const drawX = alignRight ? boxX + (maxW - drawW) : boxX;
+          const drawY = boxY + (maxH - drawH) / 2;
+          const cx = drawX + drawW / 2;
+          const cy = drawY + drawH / 2;
+
+          // Subtle soft ivory radial backlight so authentic blue wordmarks stay legible on obsidian
+          const glow = octx.createRadialGradient(cx, cy, 8, cx, cy, drawW * 0.62);
+          glow.addColorStop(0, 'rgba(255, 248, 236, 0.14)');
+          glow.addColorStop(0.65, 'rgba(255, 248, 236, 0.04)');
+          glow.addColorStop(1, 'rgba(255, 248, 236, 0)');
+          octx.fillStyle = glow;
+          octx.fillRect(drawX - 24, drawY - 16, drawW + 48, drawH + 32);
+
+          octx.save();
+          octx.shadowColor = 'rgba(255, 255, 255, 0.38)';
+          octx.shadowBlur = 10;
+          octx.drawImage(img, drawX, drawY, drawW, drawH);
+          octx.restore();
+        };
+
+        // 3. Top Institutional Logos (Left: TSHSE, Right: TSPDC)
+        drawLogoProportional(tshseImg, 84, 66, 290, 78, false);
+        drawLogoProportional(tspdcImg, W - 84 - 290, 66, 290, 70, true);
+
+        // 4. Center Hero Typography (Metallic Gold Gradient)
+        octx.textAlign = 'center';
+        octx.fillStyle = '#DFC38A';
+        octx.font = '700 13px "Montserrat", sans-serif';
+        octx.fillText('O F F I C I A L   V I P   A C C R E D I T A T I O N', W / 2, 108);
+
+        const titleGrad = octx.createLinearGradient(0, 175, 0, 240);
+        titleGrad.addColorStop(0, '#FFFFFF');
+        titleGrad.addColorStop(0.45, '#FFF2D1');
+        titleGrad.addColorStop(0.8, '#DFC38A');
+        titleGrad.addColorStop(1, '#B38832');
+        octx.fillStyle = titleGrad;
+        octx.font = '700 62px "Cormorant Garamond", Georgia, serif';
+        octx.fillText('SAMANVAY 2026–2027', W / 2, 224);
+
+        octx.fillStyle = '#E8DCC4';
+        octx.font = '600 16px "Montserrat", sans-serif';
+        octx.fillText("T H E   M E T   G A L A   •   C L   M E E T", W / 2, 260);
+
+        // Credential Reference Pill Badge
+        roundRect(W / 2 - 210, 286, 420, 40, 20);
+        octx.fillStyle = 'rgba(10, 6, 9, 0.88)';
+        octx.fill();
+        octx.strokeStyle = 'rgba(201, 162, 75, 0.72)';
+        octx.lineWidth = 1.5;
         octx.stroke();
+
+        octx.fillStyle = '#FFF3DC';
+        octx.font = '700 16px "Cinzel", "Cormorant Garamond", serif';
+        octx.fillText(`CREDENTIAL REF  •  ${data.refId}`, W / 2, 312);
+
+        // 5. Accredited Institution Showcase
+        octx.fillStyle = 'rgba(223, 195, 138, 0.78)';
+        octx.font = '700 11px "Montserrat", sans-serif';
+        octx.fillText('A C C R E D I T E D   D E L E G A T I O N', W / 2, 376);
+
+        drawFittedText(
+          data.college,
+          W / 2,
+          422,
+          1280,
+          42,
+          24,
+          '700 {size}px "Cormorant Garamond", Georgia, serif',
+          '#FFFFFF'
+        );
+
+        // Delicate tapered gold divider below institution name
+        const lineGrad = octx.createLinearGradient(320, 0, W - 320, 0);
+        lineGrad.addColorStop(0, 'rgba(201, 162, 75, 0)');
+        lineGrad.addColorStop(0.5, 'rgba(201, 162, 75, 0.65)');
+        lineGrad.addColorStop(1, 'rgba(201, 162, 75, 0)');
+        octx.strokeStyle = lineGrad;
+        octx.lineWidth = 1.5;
+        octx.beginPath();
+        octx.moveTo(320, 448);
+        octx.lineTo(W - 320, 448);
+        octx.stroke();
+
+        // 6. Airy Two-Column Delegate Panel
+        roundRect(120, 476, W - 240, 178, 10);
+        octx.fillStyle = 'rgba(255, 255, 255, 0.032)';
+        octx.fill();
+        octx.strokeStyle = 'rgba(201, 162, 75, 0.34)';
+        octx.lineWidth = 1.2;
+        octx.stroke();
+
+        // Vertical Center Divider inside Delegate Panel
+        octx.strokeStyle = 'rgba(201, 162, 75, 0.32)';
+        octx.lineWidth = 1;
+        octx.beginPath();
+        octx.moveTo(W / 2, 504);
+        octx.lineTo(W / 2, 626);
+        octx.stroke();
+
+        // Left Column: Contingent Leader (CL)
+        const leftCX = 120 + (W - 240) * 0.25;
+        octx.textAlign = 'center';
+        octx.fillStyle = '#DFC38A';
+        octx.font = '700 13px "Montserrat", sans-serif';
+        octx.fillText('CHIEF DELEGATE  •  CONTINGENT LEADER', leftCX, 520);
+
+        drawFittedText(
+          data.clName,
+          leftCX,
+          568,
+          560,
+          34,
+          20,
+          '700 {size}px "Cormorant Garamond", Georgia, serif',
+          '#FFFFFF'
+        );
+
+        octx.fillStyle = '#C9BFB0';
+        octx.font = '500 18px "Montserrat", sans-serif';
+        octx.fillText(data.clPhone ? `+91 ${data.clPhone}` : '', leftCX, 608);
+
+        // Right Column: Assistant Contingent Leader (ACL)
+        const rightCX = 120 + (W - 240) * 0.75;
+        octx.fillStyle = '#DFC38A';
+        octx.font = '700 13px "Montserrat", sans-serif';
+        octx.fillText('ASSOCIATE DELEGATE  •  ASSISTANT LEADER', rightCX, 520);
+
+        drawFittedText(
+          data.aclName,
+          rightCX,
+          568,
+          560,
+          34,
+          20,
+          '700 {size}px "Cormorant Garamond", Georgia, serif',
+          '#FFFFFF'
+        );
+
+        octx.fillStyle = '#C9BFB0';
+        octx.font = '500 18px "Montserrat", sans-serif';
+        octx.fillText(data.aclPhone ? `+91 ${data.aclPhone}` : '', rightCX, 608);
+
+        // 7. Clean 3-Pillar Conclave Details Strip (Zero Clutter)
+        const pillars = [
+          { label: 'ENTITLEMENT', value: '2 Official VIP Passes', x: 320 },
+          { label: 'DRESS CODE', value: 'Met Gala Couture (Mandatory)', x: W / 2 },
+          { label: 'VENUE SANCTUM', value: 'Ground Floor Seminar Hall, TSPDC', x: W - 320 }
+        ];
+        pillars.forEach((p) => {
+          octx.fillStyle = '#DFC38A';
+          octx.font = '700 12px "Montserrat", sans-serif';
+          octx.fillText(p.label, p.x, 712);
+
+          octx.fillStyle = '#F5EFE2';
+          octx.font = '600 17px "Montserrat", sans-serif';
+          octx.fillText(p.value, p.x, 742);
+        });
+
+        // Bottom Institutional Attribution Hairline
+        octx.fillStyle = 'rgba(200, 191, 176, 0.68)';
+        octx.font = '500 12px "Montserrat", sans-serif';
+        octx.fillText(
+          'THAKUR SPECIALIZED DEGREE COLLEGE  •  IN COLLABORATION WITH TSHSE  •  KANDIVALI (WEST), MUMBAI',
+          W / 2,
+          818
+        );
+
+        // Trigger Instant High-Res Download safely
+        const dataUrl = offscreen.toDataURL('image/png');
+        const link = document.createElement('a');
+        link.download = `SAMANVAY-2027-VIP-PASS-${data.refId}.png`;
+        link.href = dataUrl;
+        link.style.display = 'none';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          if (link.parentNode) link.parentNode.removeChild(link);
+        }, 200);
+
+        if (btnSpan) btnSpan.textContent = 'Pass Downloaded ✓';
+        setTimeout(() => {
+          if (btnSpan) btnSpan.textContent = originalText;
+          downloadPngBtn.disabled = false;
+        }, 2500);
+
+      } catch (err) {
+        console.error('Error generating pass PNG:', err);
+        if (btnSpan) btnSpan.textContent = 'Download Failed';
+        setTimeout(() => {
+          if (btnSpan) btnSpan.textContent = originalText;
+          downloadPngBtn.disabled = false;
+        }, 2500);
       }
-
-      // Draw Official TSPDC Shield Crest (Top-Right, Enlarged & Proportional)
-      if (tspdcImg) {
-        octx.drawImage(tspdcImg, 1000, 60, 120, 120);
-      }
-
-      // Center Header: Streamlined Luxury Typography (Green Element Removed)
-      octx.textAlign = 'center';
-      octx.fillStyle = '#DFC38A';
-      octx.font = '700 13px "Montserrat", sans-serif';
-      octx.fillText('THAKUR SPECIALIZED DEGREE COLLEGE PRESENTS', 600, 74);
-
-      // Met Gala Title
-      octx.fillStyle = '#FFFFFF';
-      octx.font = '700 44px "Cormorant Garamond", Georgia, serif';
-      octx.fillText('SAMANVAY 2026–2027', 600, 122);
-
-      octx.fillStyle = '#DFC38A';
-      octx.font = '700 16px "Montserrat", sans-serif';
-      octx.fillText("CL MEET • CONTINGENT LEADERS' CONCLAVE", 600, 154);
-
-      // Credential Reference Box in Center Header
-      octx.fillStyle = 'rgba(8, 5, 7, 0.9)';
-      octx.fillRect(410, 172, 380, 36);
-      octx.strokeStyle = 'rgba(201, 162, 75, 0.7)';
-      octx.lineWidth = 1.5;
-      octx.strokeRect(410, 172, 380, 36);
-
-      octx.fillStyle = '#FFFFFF';
-      octx.font = 'bold 15px "Cinzel", "Cormorant Garamond", serif';
-      octx.fillText(`CREDENTIAL REF: ${currentDelegationData.refId}`, 600, 196);
-
-      // Gold Hairline Divider
-      octx.strokeStyle = 'rgba(201, 162, 75, 0.5)';
-      octx.lineWidth = 1;
-      octx.beginPath();
-      octx.moveTo(220, 235);
-      octx.lineTo(980, 235);
-      octx.stroke();
-
-      // Accredited College / Institution
-      octx.fillStyle = '#FFF3DC';
-      octx.font = 'bold 36px "Cormorant Garamond", Georgia, serif';
-      octx.fillText(currentDelegationData.college, 600, 275);
-
-      // Delegation Columns Box
-      octx.fillStyle = 'rgba(255, 255, 255, 0.03)';
-      octx.fillRect(80, 315, 1040, 145);
-      octx.strokeStyle = 'rgba(201, 162, 75, 0.3)';
-      octx.strokeRect(80, 315, 1040, 145);
-
-      // Contingent Leader (CL)
-      octx.textAlign = 'left';
-      octx.fillStyle = '#DFC38A';
-      octx.font = '700 16px "Montserrat", sans-serif';
-      octx.fillText('CONTINGENT LEADER (CL)', 130, 360);
-      octx.fillStyle = '#FFFFFF';
-      octx.font = 'bold 28px "Montserrat", sans-serif';
-      octx.fillText(currentDelegationData.clName, 130, 400);
-      octx.fillStyle = '#C8BFB0';
-      octx.font = '500 19px "Montserrat", sans-serif';
-      octx.fillText(`+91 ${currentDelegationData.clPhone}`, 130, 432);
-
-      // Vertical Divider
-      octx.strokeStyle = 'rgba(201, 162, 75, 0.35)';
-      octx.beginPath();
-      octx.moveTo(600, 335);
-      octx.lineTo(600, 440);
-      octx.stroke();
-
-      // Assistant Contingent Leader (ACL)
-      octx.fillStyle = '#DFC38A';
-      octx.font = '700 16px "Montserrat", sans-serif';
-      octx.fillText('ASSISTANT LEADER (ACL)', 650, 360);
-      octx.fillStyle = '#FFFFFF';
-      octx.font = 'bold 28px "Montserrat", sans-serif';
-      octx.fillText(currentDelegationData.aclName, 650, 400);
-      octx.fillStyle = '#C8BFB0';
-      octx.font = '500 19px "Montserrat", sans-serif';
-      octx.fillText(`+91 ${currentDelegationData.aclPhone}`, 650, 432);
-
-      // Logistics & Mandates Strip
-      octx.textAlign = 'center';
-      octx.fillStyle = '#DFC38A';
-      octx.font = 'bold 20px "Cinzel", "Cormorant Garamond", serif';
-      octx.fillText('OFFICIAL VIP ACCREDITATION  •  ENTITLEMENT: 2 VIP PASSES', 600, 505);
-
-      octx.fillStyle = '#F4EDE0';
-      octx.font = '600 15px "Montserrat", sans-serif';
-      octx.fillText('SARTORIAL CODE: Elegant Met Gala Themed Outfit (Mandatory)', 600, 538);
-
-      octx.fillStyle = '#A89F90';
-      octx.font = '500 14px "Montserrat", sans-serif';
-      octx.fillText('Ground Floor Seminar Hall, Thakur Specialized Degree College (TSPDC), Kandivali (West), Mumbai', 600, 568);
-
-      // Trigger Instant High-Res Download
-      const link = document.createElement('a');
-      link.download = `SAMANVAY-2027-VIP-PASS-${currentDelegationData.refId}.png`;
-      link.href = offscreen.toDataURL('image/png');
-      link.click();
     });
   }
 
-  // Add to Calendar (.ics)
+  // Add to Calendar (.ics) with standard RFC 5545 compliance & safe DOM attachment
   if (downloadIcsBtn) {
     downloadIcsBtn.addEventListener('click', () => {
-      const icsData = [
-        'BEGIN:VCALENDAR',
-        'VERSION:2.0',
-        'PRODID:-//Samanvay 2027 Met Gala//CL Meet//EN',
-        'CALSCALE:GREGORIAN',
-        'METHOD:PUBLISH',
-        'BEGIN:VEVENT',
-        'UID:samanvay-2027-cl-meet@tspdc.in',
-        'DTSTAMP:20261105T000000Z',
-        'SUMMARY:SAMANVAY 2027 — Met Gala CL Meet',
-        'DESCRIPTION:Official VIP Contingent Accreditation for Samanvay 2027 Met Gala Soirée at Thakur Specialized Degree College.',
-        'LOCATION:Ground Floor Seminar Hall, Thakur Specialized Degree College, Kandivali (West), Mumbai',
-        'STATUS:CONFIRMED',
-        'END:VEVENT',
-        'END:VCALENDAR'
-      ].join('\r\n');
+      const data = getActiveDelegationData();
+      if (!data || currentRegistrationState !== RegistrationState.CONFIRMED) {
+        alert('Calendar invite is available after registration confirmation.');
+        return;
+      }
+      const btnSpan = downloadIcsBtn.querySelector('span');
+      const originalText = btnSpan ? btnSpan.textContent : 'Add to Calendar (.ics)';
 
-      const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = 'Samanvay-2027-CL-Meet.ics';
-      link.click();
+      try {
+        const icsData = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Samanvay 2027 Met Gala//CL Meet//EN',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH',
+          'BEGIN:VEVENT',
+          'UID:samanvay-2027-cl-meet@tspdc.in',
+          'DTSTAMP:20261106T000000Z',
+          'DTSTART:20261128T050000Z',
+          'DTEND:20261128T100000Z',
+          'SUMMARY:SAMANVAY 2027: The Met Gala — CL Meet',
+          `DESCRIPTION:Official VIP Contingent Accreditation for ${data.college}. Credential Ref: ${data.refId}. Sartorial Mandate: Elegant Met Gala Themed Outfit. Venue: Ground Floor Seminar Hall, TSPDC Kandivali (West), Mumbai.`,
+          'LOCATION:Ground Floor Seminar Hall, Thakur Specialized Degree College, Kandivali (West), Mumbai',
+          'STATUS:CONFIRMED',
+          'END:VEVENT',
+          'END:VCALENDAR'
+        ].join('\r\n');
+
+        const blob = new Blob([icsData], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.style.display = 'none';
+        link.href = url;
+        link.download = `Samanvay-2027-CL-Meet-${data.refId}.ics`;
+        document.body.appendChild(link);
+        link.click();
+
+        if (btnSpan) btnSpan.textContent = 'Calendar Event Saved ✓';
+        setTimeout(() => {
+          if (link.parentNode) link.parentNode.removeChild(link);
+          URL.revokeObjectURL(url);
+          if (btnSpan) btnSpan.textContent = originalText;
+        }, 2500);
+      } catch (err) {
+        console.error('Error generating calendar file:', err);
+      }
     });
   }
 
-  // WhatsApp Share (Cleaned of specific dates)
+  // WhatsApp Share with universal compatibility (Mobile app & Desktop Web)
   if (shareWhatsAppBtn) {
     shareWhatsAppBtn.addEventListener('click', () => {
-      if (!currentDelegationData) return;
+      const data = getActiveDelegationData();
+      if (!data || currentRegistrationState !== RegistrationState.CONFIRMED) {
+        alert('WhatsApp share is available after registration confirmation.');
+        return;
+      }
       const text = encodeURIComponent(
         `🏛️ *SAMANVAY 2027: THE MET GALA — CL MEET*\n` +
-        `Accreditation Confirmed for *${currentDelegationData.college}*!\n\n` +
-        `✦ *Credential Ref:* ${currentDelegationData.refId}\n` +
-        `✦ *Contingent Leader:* ${currentDelegationData.clName}\n` +
-        `✦ *Assistant Leader:* ${currentDelegationData.aclName}\n\n` +
+        `Accreditation Confirmed for *${data.college}*!\n\n` +
+        `✦ *Credential Ref:* ${data.refId}\n` +
+        `✦ *Contingent Leader:* ${data.clName}\n` +
+        `✦ *Assistant Leader:* ${data.aclName}\n\n` +
         `👔 *Dress Code:* Elegant Met Gala Themed Outfit (Mandatory)\n` +
         `📍 *Venue:* Ground Floor Seminar Hall, Thakur Specialized Degree College, Kandivali (W), Mumbai\n` +
         `🎫 *Entitlement:* 2 Official VIP Passes\n\n` +
         `Presented by Thakur Specialized Degree College.`
       );
-      window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
+
+      const waUrl = `https://wa.me/?text=${text}`;
+      const win = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!win || win.closed || typeof win.closed === 'undefined') {
+        const link = document.createElement('a');
+        link.style.display = 'none';
+        link.href = waUrl;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        document.body.appendChild(link);
+        link.click();
+        setTimeout(() => {
+          if (link.parentNode) link.parentNode.removeChild(link);
+        }, 200);
+      }
     });
   }
 
