@@ -18,23 +18,24 @@
   --color-charcoal: #231C22;
   --color-emerald: #0F2A22;
 
-  /* Universal 2-Font Architecture: Cormorant Garamond (Headings) & Montserrat (Texts) */
+  /* Haute Couture 5-Font Architecture: Libre Baskerville (Pass Display), Bodoni Moda (Hero Display), Cormorant Garamond (Editorial), Cinzel (Institutional), Montserrat (UI) */
+  --font-baskerville: 'Libre Baskerville', 'Cormorant Garamond', Georgia, serif;
+  --font-bodoni: 'Bodoni Moda', 'Cormorant Garamond', Georgia, serif;
   --font-cormorant: 'Cormorant Garamond', Garamond, Georgia, serif;
+  --font-cinzel: 'Cinzel', 'Montserrat', serif;
   --font-montserrat: 'Montserrat', system-ui, -apple-system, sans-serif;
 
-  /* Aliasing heading & display stacks to Cormorant Garamond & Cinzel for Level Lining Numerals */
+  /* Purpose-Mapped Typographic Aliases */
   --font-heading: var(--font-cormorant);
-  --font-display: var(--font-cormorant);
+  --font-display: var(--font-bodoni);
   --font-serif: var(--font-cormorant);
-  --font-bodoni: var(--font-cormorant);
-  --font-cinzel: 'Cinzel', 'Montserrat', serif;
-  --font-cinzel-dec: var(--font-cormorant);
-  --font-metgala: var(--font-cormorant);
-  --font-morlisse: var(--font-cormorant);
+  --font-cinzel-dec: var(--font-cinzel);
+  --font-metgala: var(--font-bodoni);
+  --font-morlisse: var(--font-bodoni);
   --font-gasdrifo: var(--font-cormorant);
-  --font-caps: var(--font-cormorant);
+  --font-caps: var(--font-cinzel);
 
-  /* Aliasing all text, UI, and body stacks exclusively to Montserrat */
+  /* Body & Functional UI Stack */
   --font-text: var(--font-montserrat);
   --font-body: var(--font-montserrat);
   --font-ui: var(--font-montserrat);
@@ -104,43 +105,60 @@ button, a, input, select, textarea, .wax-seal-btn, .float-pill-btn, .btn-couture
   contain-intrinsic-size: auto 550px;
 }
 
-/* Normal Texts use Montserrat */
-p, a, span, label, input, button, select, textarea, optgroup {
+/* Normal Texts use Montserrat; inline spans inherit parent font unless explicitly styled */
+p, a, label, input, button, select, textarea, optgroup {
   font-family: var(--font-montserrat);
 }
 
-/* Headings exclusively use Cormorant Garamond */
+/* Headings across the experience (Libre Baskerville) */
 h1, h2, h3, h4, h5, h6,
 .lead-heading,
-.poster-met-gala-title {
-  font-family: var(--font-cormorant) !important;
+.poster-met-gala-title,
+.main-samanvay-display,
+.cl-meet-giant-title,
+.footer-giant-wordmark,
+.ticket-title,
+.ticket-theme-subtitle,
+.preloader-main-title,
+.backdrop-title,
+.venue-title,
+.form-card-title,
+.card-headline,
+.pass-preview-title {
+  font-family: var(--font-baskerville);
   letter-spacing: 0.04em;
 }
 
+/* Institutional Authority & Formal Badges */
 .lead-eyebrow,
 .sub-editorial-title,
 .edition-year-tag,
 .card-theme-badge,
-.venue-title,
 .footer-col-title,
-.ticket-title,
-.form-card-title,
 .poster-pillars-line,
-.conclave-badge-label {
-  font-family: var(--font-cinzel) !important;
+.conclave-badge-label,
+.venue-label,
+.card-eyebrow,
+.lead-pill-badge,
+.bridge-crest {
+  font-family: var(--font-cinzel);
 }
 
-/* Universal Headings strictly use Cormorant Garamond */
-.font-morlisse,
-.preloader-title,
-.ghost-samanvay,
-.main-samanvay-display,
-.social-tag.font-morlisse {
-  font-family: var(--font-cormorant) !important;
+.venue-title,
+.form-card-title {
+  font-family: var(--font-baskerville);
 }
 
 .font-quicksand {
   font-family: var(--font-montserrat) !important;
+}
+
+/* Accessible High-Contrast Focus Ring for Keyboard Users */
+button:focus-visible,
+a:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #FFE6A3;
+  outline-offset: 3px;
 }
 
 /* Custom Scrollbar */
@@ -159,17 +177,18 @@ h1, h2, h3, h4, h5, h6,
   background: var(--color-oxblood);
 }
 
-/* Universal 2-Font Utility Classes */
+/* Distinct 4-Font Couture Utility Classes */
 .font-cormorant { font-family: var(--font-cormorant) !important; }
+.font-baskerville { font-family: var(--font-baskerville) !important; }
 .font-heading { font-family: var(--font-cormorant) !important; }
-.font-display { font-family: var(--font-cormorant) !important; }
-.font-bodoni { font-family: var(--font-cormorant) !important; }
-.font-cinzel { font-family: var(--font-cormorant) !important; }
-.font-cinzel-dec { font-family: var(--font-cormorant) !important; }
-.font-metgala { font-family: var(--font-cormorant) !important; }
-.font-morlisse { font-family: var(--font-cormorant) !important; }
+.font-display { font-family: var(--font-bodoni) !important; }
+.font-bodoni { font-family: var(--font-bodoni) !important; font-optical-sizing: auto; }
+.font-cinzel { font-family: var(--font-cinzel) !important; }
+.font-cinzel-dec { font-family: var(--font-cinzel) !important; }
+.font-metgala { font-family: var(--font-bodoni) !important; }
+.font-morlisse { font-family: var(--font-bodoni) !important; }
 .font-gasdrifo { font-family: var(--font-cormorant) !important; }
-.font-caps { font-family: var(--font-cormorant) !important; }
+.font-caps { font-family: var(--font-cinzel) !important; }
 
 .font-montserrat { font-family: var(--font-montserrat) !important; }
 .font-text { font-family: var(--font-montserrat) !important; }
@@ -577,9 +596,10 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .preloader-main-title {
-  font-size: clamp(2rem, 5.5vw, 3.2rem);
+  font-family: var(--font-baskerville);
+  font-size: clamp(1.75rem, 4.8vw, 2.85rem);
   font-weight: 700;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.16em;
   background: linear-gradient(180deg, #FFFFFF 0%, #FFE6A3 35%, #DFC38A 70%, #9B7728 100%);
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -702,9 +722,10 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .backdrop-title {
-  font-size: clamp(2.4rem, 6.8vw, 5.2rem);
+  font-family: var(--font-baskerville);
+  font-size: clamp(2.1rem, 6.2vw, 4.7rem);
   font-weight: 700;
-  letter-spacing: 0.24em;
+  letter-spacing: 0.18em;
   line-height: 1;
   margin: 0;
   background: linear-gradient(180deg, #FFFFFF 0%, #FFE6A3 30%, #DFC38A 65%, #A67D28 100%);
@@ -980,10 +1001,10 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .emblem-title {
-  font-family: var(--font-cormorant) !important;
-  font-size: clamp(2rem, 4.8vw, 3rem);
+  font-family: var(--font-baskerville) !important;
+  font-size: clamp(1.75rem, 4.2vw, 2.65rem);
   font-weight: 700;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.12em;
   color: #FFF2D1;
   text-shadow: 0 0 25px rgba(201, 162, 75, 0.4);
   line-height: 1;
@@ -997,10 +1018,10 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .emblem-theme-line {
-  font-family: var(--font-metgala) !important;
-  font-size: clamp(1.05rem, 2.4vw, 1.45rem);
-  font-weight: 400;
-  letter-spacing: 0.26em;
+  font-family: var(--font-baskerville) !important;
+  font-size: clamp(0.95rem, 2.1vw, 1.25rem);
+  font-weight: 700;
+  letter-spacing: 0.2em;
   color: #FFFFFF;
   text-transform: uppercase;
 }
@@ -1573,7 +1594,16 @@ body:hover .cursor-ring { opacity: 1; }
   padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 4rem);
   text-align: center;
   transform: none !important; /* Noble, stable invitation card - gravity/tilt eliminated */
-  overflow: visible;
+  overflow: hidden;
+  background-image:
+    radial-gradient(ellipse 68% 42% at 50% 18%, rgba(201, 162, 75, 0.08) 0%, transparent 72%),
+    linear-gradient(
+      165deg,
+      rgba(24, 18, 24, 0.97) 0%,
+      rgba(17, 13, 17, 0.98) 38%,
+      rgba(12, 10, 13, 0.99) 72%,
+      rgba(70, 14, 24, 0.45) 100%
+    );
 }
 
 /* Poster Hierarchy Styling */
@@ -1634,26 +1664,26 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .main-samanvay-display {
-  font-family: var(--font-cormorant) !important;
-  font-size: clamp(3.8rem, 13vw, 9.2rem);
+  font-family: var(--font-baskerville) !important;
+  font-size: clamp(2.8rem, 10.6vw, 7.8rem);
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   color: var(--color-ivory);
-  line-height: 0.95;
+  line-height: 1.02;
   text-transform: uppercase;
   position: relative;
   z-index: 3;
-  text-shadow: 0 0 45px rgba(201, 162, 75, 0.45), 0 10px 30px rgba(0, 0, 0, 0.9);
+  text-shadow: 0 0 45px rgba(201, 162, 75, 0.42), 0 10px 30px rgba(0, 0, 0, 0.9);
 }
 
 .poster-fest-eyebrow {
-  font-family: var(--font-montserrat) !important;
+  font-family: var(--font-cinzel) !important;
   font-size: clamp(0.72rem, 1.5vw, 0.88rem);
-  font-weight: 600;
-  letter-spacing: 0.4em;
+  font-weight: 700;
+  letter-spacing: 0.38em;
   text-transform: uppercase;
   color: var(--color-gold);
-  margin-top: 0.6rem;
+  margin-top: 0.7rem;
   margin-bottom: 0.8rem;
   position: relative;
   z-index: 3;
@@ -1670,11 +1700,11 @@ body:hover .cursor-ring { opacity: 1; }
 .poster-met-gala-title {
   position: relative;
   z-index: 3;
-  font-family: var(--font-metgala) !important;
-  font-size: clamp(3.8rem, 13.5vw, 8.8rem);
-  font-weight: 400;
-  letter-spacing: 0.22em;
-  line-height: 0.94;
+  font-family: var(--font-baskerville) !important;
+  font-size: clamp(2.9rem, 11.2vw, 7.6rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  line-height: 1.02;
   text-transform: uppercase;
   background: linear-gradient(
     180deg,
@@ -1686,8 +1716,8 @@ body:hover .cursor-ring { opacity: 1; }
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  -webkit-text-stroke: 1px rgba(255, 240, 205, 0.45);
-  filter: drop-shadow(0 14px 35px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 35px rgba(201, 162, 75, 0.45));
+  -webkit-text-stroke: 0.8px rgba(255, 240, 205, 0.4);
+  filter: drop-shadow(0 14px 35px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 35px rgba(201, 162, 75, 0.42));
   transition: transform 0.4s var(--ease-couture), filter 0.4s ease;
 }
 
@@ -1731,10 +1761,11 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .cl-meet-giant-title {
-  font-family: var(--font-cormorant) !important;
-  font-size: clamp(2.4rem, 6.5vw, 4.4rem);
+  font-family: var(--font-bodoni) !important;
+  font-optical-sizing: auto;
+  font-size: clamp(2.2rem, 6.2vw, 4.1rem);
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #FFF2D1;
   text-shadow: 0 0 25px rgba(201, 162, 75, 0.55), 0 2px 12px rgba(0, 0, 0, 0.9);
@@ -1843,7 +1874,7 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .venue-label {
-  font-family: var(--font-montserrat) !important;
+  font-family: var(--font-cinzel) !important;
   font-size: 0.65rem;
   font-weight: 700;
   letter-spacing: 0.35em;
@@ -1852,11 +1883,11 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .venue-title {
-  font-family: var(--font-gasdrifo);
-  font-size: clamp(1.2rem, 2.5vw, 1.65rem);
-  font-weight: 400;
+  font-family: var(--font-baskerville);
+  font-size: clamp(1.12rem, 2.2vw, 1.5rem);
+  font-weight: 700;
   color: var(--color-ivory);
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   text-align: center;
   line-height: 1.3;
 }
@@ -1922,26 +1953,29 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .btn-couture-primary {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
-  background: linear-gradient(135deg, var(--color-gold-hover) 0%, var(--color-gold) 50%, var(--color-gold-deep) 100%);
+  justify-content: center;
+  gap: 0.65rem;
+  background: linear-gradient(135deg, #FFF2D1 0%, var(--color-gold-hover) 28%, var(--color-gold) 65%, var(--color-gold-deep) 100%);
   color: #0B0907;
-  font-family: var(--font-caps);
-  font-size: 0.75rem;
-  letter-spacing: 0.25em;
+  font-family: var(--font-montserrat);
+  font-size: 0.78rem;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
-  font-weight: 700;
-  padding: 1rem 2.2rem;
-  border-radius: 2px;
+  font-weight: 800;
+  padding: 1.05rem 2.3rem;
+  border-radius: 3px;
   text-decoration: none;
-  box-shadow: 0 8px 30px rgba(201, 162, 75, 0.35);
-  transition: all 0.3s;
+  box-shadow: 0 10px 32px rgba(201, 162, 75, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.3s var(--ease-couture), box-shadow 0.3s ease;
 }
 
 .btn-couture-primary:hover {
   transform: translateY(-2px);
-  box-shadow: 0 12px 40px rgba(201, 162, 75, 0.5);
+  box-shadow: 0 14px 42px rgba(201, 162, 75, 0.56), inset 0 1px 0 #FFFFFF;
 }
 
 /* ==========================================================================
@@ -1968,11 +2002,11 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .lead-heading {
-  font-family: var(--font-display);
-  font-size: clamp(2.2rem, 5.5vw, 3.4rem);
+  font-family: var(--font-baskerville);
+  font-size: clamp(1.85rem, 4.6vw, 2.85rem);
   color: var(--color-ivory);
-  letter-spacing: 0.08em;
-  font-weight: 400;
+  letter-spacing: 0.05em;
+  font-weight: 700;
 }
 
 /* ==========================================================================
@@ -2030,19 +2064,30 @@ body:hover .cursor-ring { opacity: 1; }
   top: 0;
   left: 0;
   width: 100%;
+  height: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  overflow: hidden;
 }
 
 .rsvp-card-flipper.flipped .golden-ticket-container {
   position: relative !important;
   inset: auto !important;
   height: auto !important;
-  min-height: auto !important;
+  min-height: 0 !important;
   display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  padding: 0 !important;
+  z-index: 5;
+  pointer-events: auto;
 }
 
 .rsvp-card-front, .rsvp-card-back {
   width: 100%;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   padding: clamp(2.5rem, 6vw, 4.5rem);
 }
 
@@ -2051,6 +2096,7 @@ body:hover .cursor-ring { opacity: 1; }
   top: 0;
   left: 0;
   transform: rotateY(180deg);
+  padding: 0;
 }
 
 /* Highly Prominent VIP Card Styling */
@@ -2095,11 +2141,11 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .form-card-title {
-  font-family: var(--font-gasdrifo);
-  font-size: clamp(2rem, 4.2vw, 2.9rem);
+  font-family: var(--font-baskerville);
+  font-size: clamp(1.65rem, 3.6vw, 2.45rem);
   color: #FFFFFF;
   letter-spacing: 0.05em;
-  font-weight: 400;
+  font-weight: 700;
   margin-bottom: 0.6rem;
   text-shadow: 0 0 25px rgba(201, 162, 75, 0.3);
 }
@@ -2199,7 +2245,7 @@ body:hover .cursor-ring { opacity: 1; }
 .couture-input:focus {
   border-color: #DFC38A !important;
   background: rgba(26, 18, 26, 0.99);
-  box-shadow: 0 0 22px rgba(201, 162, 75, 0.42), inset 0 2px 6px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 0 0 3px rgba(201, 162, 75, 0.16), 0 0 22px rgba(201, 162, 75, 0.38), inset 0 2px 6px rgba(0, 0, 0, 0.7);
 }
 
 /* Phone Input Integrated Group with dedicated +91 badge */
@@ -2469,76 +2515,76 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 /* ==========================================================================
-   WORLD-CLASS 24K SHINING GOLDEN TICKET (VIP ACCREDITATION SUITE)
+   WORLD-CLASS 24K SHINING GOLDEN TICKET (STRICT 1.414:1 LANDSCAPE EDITION)
    ========================================================================== */
 .golden-ticket-container {
   position: absolute;
   inset: 0;
   width: 100%;
-  height: 100%;
-  min-height: 100%;
   backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
   transform: rotateY(180deg);
   display: flex;
-  align-items: stretch;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: clamp(1rem, 2.4vw, 1.65rem);
   overflow: visible !important;
   padding: 0 !important;
   box-sizing: border-box;
 }
 
-/* 24K Liquid Gold Metallic Surface */
+.golden-ticket-stage {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+/* Warm Champagne Ivory Parchment Surface — Locked A-Series 1.414:1 Landscape */
 .golden-ticket {
   position: relative;
   width: 100%;
-  background: radial-gradient(
-    ellipse 100% 90% at 50% 15%,
-    #523A15 0%,
-    #2E1E0C 35%,
-    #181008 72%,
-    #0B0704 100%
-  );
-  border: 2px solid rgba(255, 230, 150, 0.75);
-  border-radius: 10px;
+  max-width: 860px;
+  aspect-ratio: 1.414 / 1;
+  height: auto;
+  margin: 0 auto;
+  container-type: inline-size;
+  background:
+    radial-gradient(ellipse 90% 80% at 50% 45%, #FBF6EE 0%, #F3E8D8 58%, #E6D5BE 100%);
+  border: 1.5px solid #C89D54;
+  border-radius: clamp(6px, 1.1cqw, 12px);
   box-shadow: 
-    0 35px 90px rgba(0, 0, 0, 0.95),
-    0 0 60px rgba(201, 162, 75, 0.45),
-    inset 0 1px 0 rgba(255, 255, 255, 0.5),
-    inset 0 0 40px rgba(90, 15, 26, 0.35);
+    0 35px 90px rgba(0, 0, 0, 0.92),
+    0 0 55px rgba(201, 162, 75, 0.36),
+    inset 0 0 42px rgba(138, 97, 36, 0.14);
   overflow: hidden;
   box-sizing: border-box;
+  color: #2B171A;
 }
 
-/* 3D Floating Idle Motion when Flipped */
+/* Subtle Floating Idle Motion when Flipped */
 .rsvp-card-flipper.flipped .golden-ticket {
   animation: ticketFloat 6s ease-in-out infinite alternate;
 }
 
 @keyframes ticketFloat {
-  0% { transform: translateY(0px) rotateZ(0deg); }
-  50% { transform: translateY(-7px) rotateZ(0.2deg); }
-  100% { transform: translateY(0px) rotateZ(0deg); }
+  0% { transform: translateY(0px); }
+  50% { transform: translateY(-5px); }
+  100% { transform: translateY(0px); }
 }
 
-/* Ambient Radial Golden Light Behind Ticket */
+/* Warm Soft Ambient Glow Inside Parchment */
 .golden-ticket-ambient-halo {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 130%;
-  height: 130%;
-  transform: translate(-50%, -50%);
-  background: radial-gradient(
-    ellipse 75% 65% at 50% 50%,
-    rgba(201, 162, 75, 0.28) 0%,
-    rgba(90, 15, 26, 0.2) 45%,
-    transparent 78%
-  );
+  inset: 0;
+  background:
+    radial-gradient(circle at 22% 18%, rgba(255, 255, 255, 0.65) 0%, transparent 45%),
+    radial-gradient(circle at 75% 78%, rgba(184, 141, 78, 0.14) 0%, transparent 50%);
   pointer-events: none;
   z-index: 1;
 }
 
-/* Moving Diagonal 24K Specular Light Sheen Animation */
+/* Gentle Specular Sheen Across Parchment */
 .ticket-sheen-sweep {
   position: absolute;
   top: -60%;
@@ -2547,453 +2593,743 @@ body:hover .cursor-ring { opacity: 1; }
   height: 220%;
   background: linear-gradient(
     115deg,
-    transparent 32%,
-    rgba(255, 255, 255, 0.05) 44%,
-    rgba(255, 245, 215, 0.4) 48%,
-    rgba(255, 255, 255, 0.85) 50%,
-    rgba(255, 245, 215, 0.4) 52%,
-    rgba(255, 255, 255, 0.05) 56%,
-    transparent 68%
+    transparent 36%,
+    rgba(255, 255, 255, 0.06) 45%,
+    rgba(255, 252, 244, 0.24) 50%,
+    rgba(255, 255, 255, 0.06) 55%,
+    transparent 64%
   );
   transform: rotate(25deg);
-  animation: goldenSweep 5.5s infinite cubic-bezier(0.4, 0, 0.2, 1);
+  animation: goldenSweep 7s infinite cubic-bezier(0.4, 0, 0.2, 1);
   pointer-events: none;
-  z-index: 6;
+  z-index: 7;
 }
 
 @keyframes goldenSweep {
-  0%, 15% { transform: translateY(-110%) rotate(25deg); }
+  0%, 18% { transform: translateY(-110%) rotate(25deg); }
   55%, 100% { transform: translateY(110%) rotate(25deg); }
 }
 
-/* Authentic Scalloped Perforated Ticket Notches */
-.ticket-notch {
+/* Left Flowing Burgundy Velvet Silk Drape, Botanical Rose & Gold Contour Art */
+.pass-velvet-left {
   position: absolute;
-  top: 50%;
-  width: 24px;
-  height: 42px;
-  background: var(--color-obsidian);
-  border: 2px solid rgba(255, 230, 150, 0.7);
-  z-index: 12;
-}
-
-.ticket-notch-left {
-  left: -14px;
-  border-radius: 0 50px 50px 0;
-  border-left: none;
-  box-shadow: inset 5px 0 10px rgba(0, 0, 0, 0.9);
-}
-
-.ticket-notch-right {
-  right: -14px;
-  border-radius: 50px 0 0 50px;
-  border-right: none;
-  box-shadow: inset -5px 0 10px rgba(0, 0, 0, 0.9);
-}
-
-/* Guilloché Security Watermark Pattern */
-.guilloche-watermark {
-  position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  left: 0;
+  width: 17.5%;
   height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(3px 0 8px rgba(45, 5, 12, 0.36));
+}
+
+/* Engraved Guilloché Crest Watermark Behind Centerpiece */
+.pass-crest-watermark {
+  position: absolute;
+  top: 44%;
+  left: 48%;
+  width: clamp(140px, 40cqw, 350px);
+  height: clamp(140px, 40cqw, 350px);
+  transform: translate(-50%, -50%);
+  opacity: 0.075;
   pointer-events: none;
   z-index: 2;
-  opacity: 0.85;
 }
 
-.guilloche-watermark svg {
-  width: 100%;
-  height: 100%;
-  display: block;
+/* Ornate Art-Deco Inner Frame Corner Filigree */
+.pass-corner-ornament {
+  position: absolute;
+  width: clamp(10px, 2.2cqw, 20px);
+  height: clamp(10px, 2.2cqw, 20px);
+  border-color: #B48444;
+  border-style: solid;
+  pointer-events: none;
+  z-index: 6;
+}
+.pco-tl {
+  top: clamp(9px, 1.85cqw, 17px);
+  left: clamp(9px, 1.85cqw, 17px);
+  border-width: 2px 0 0 2px;
+}
+.pco-bl {
+  bottom: clamp(9px, 1.85cqw, 17px);
+  left: clamp(9px, 1.85cqw, 17px);
+  border-width: 0 0 2px 2px;
+}
+.pco-tr {
+  top: clamp(9px, 1.85cqw, 17px);
+  right: clamp(9px, 1.85cqw, 17px);
+  border-width: 2px 2px 0 0;
 }
 
-/* Double Gold Filigree Hairline Frames */
+/* Bottom-Right Burgundy Velvet Corner Drape */
+.pass-velvet-right {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 22%;
+  height: 36%;
+  z-index: 4;
+  pointer-events: none;
+  filter: drop-shadow(-3px -2px 10px rgba(45, 5, 12, 0.35));
+}
+
+/* Double Antique Gold Hairline Frames */
 .ticket-gold-border-outer {
   position: absolute;
-  inset: 8px;
-  border: 1px solid rgba(201, 162, 75, 0.4);
+  inset: clamp(6px, 1.3cqw, 12px);
+  border: 1px solid rgba(176, 134, 72, 0.65);
   pointer-events: none;
-  z-index: 3;
+  z-index: 5;
 }
 
 .ticket-gold-border-inner {
   position: absolute;
-  inset: 13px;
-  border: 1px solid rgba(255, 235, 185, 0.2);
+  inset: clamp(9px, 1.85cqw, 17px);
+  border: 0.75px solid rgba(176, 134, 72, 0.32);
   pointer-events: none;
-  z-index: 3;
+  z-index: 5;
 }
 
-/* Inner Layout */
-.ticket-inner {
-  position: relative;
-  z-index: 8;
-  padding: 2.2rem 2.6rem;
+/* Right Vertical Burgundy Satin Ribbon ("VIP PASS") + 3D Wax Seal "S" */
+.pass-right-ribbon {
+  position: absolute;
+  top: 0;
+  right: 3.4%;
+  width: 6.4%;
+  height: 76%;
+  z-index: 9;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  min-height: 100%;
-  box-sizing: border-box;
-}
-
-@media (max-width: 640px) {
-  .ticket-inner {
-    padding: 1.6rem 1.2rem;
-  }
-}
-
-/* Top Golden Pass Header Ribbon with Dual Prominent Emblems (Samanvay & TSPDC) */
-.ticket-header {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  border-bottom: 1.5px solid rgba(201, 162, 75, 0.4);
-  padding-bottom: 1.4rem;
-  margin-bottom: 1.6rem;
-  gap: clamp(1rem, 2.8vw, 2rem);
+  pointer-events: none;
 }
 
-.ticket-brand-item {
+.ribbon-satin-band {
+  width: 100%;
+  flex: 1;
+  background: linear-gradient(90deg, #33040D 0%, #680E1F 32%, #7D1326 52%, #520916 78%, #2B030A 100%);
+  border-left: clamp(1px, 0.22cqw, 2px) solid #D9B06A;
+  border-right: clamp(1px, 0.22cqw, 2px) solid #D9B06A;
+  box-shadow: -3px 0 12px rgba(45, 5, 12, 0.32), 3px 0 12px rgba(45, 5, 12, 0.28);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1cqw, 10px);
+  padding-bottom: 18%;
+}
+
+.ribbon-vip-label {
+  font-family: var(--font-cinzel);
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-size: clamp(7.5px, 1.75cqw, 16px);
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  color: #F3DEC0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+  white-space: nowrap;
+}
+
+.ribbon-spark {
+  color: #E7C383;
+  font-size: clamp(6px, 1.2cqw, 11px);
+  line-height: 1;
+}
+
+.pass-wax-seal {
+  position: relative;
+  margin-top: -42%;
+  width: clamp(28px, 8.6cqw, 76px);
+  height: clamp(28px, 8.6cqw, 76px);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #9B2135 0%, #6D0F1F 45%, #460611 82%, #2B0208 100%);
+  border: clamp(1.5px, 0.3cqw, 3px) solid #5A0B18;
+  box-shadow:
+    0 6px 14px rgba(24, 3, 7, 0.55),
+    inset 0 2px 5px rgba(255, 185, 195, 0.25),
+    inset 0 -3px 6px rgba(20, 0, 4, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wax-seal-core {
+  width: 74%;
+  height: 74%;
+  border-radius: 50%;
+  border: clamp(1px, 0.18cqw, 1.5px) solid rgba(230, 191, 128, 0.72);
+  background: radial-gradient(circle at 38% 34%, #821528 0%, #580A17 70%, #3E050E 100%);
+  box-shadow: inset 0 2px 6px rgba(15, 0, 3, 0.75);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wax-seal-monogram {
+  font-family: var(--font-baskerville);
+  font-size: clamp(13px, 3.6cqw, 32px);
+  font-weight: 700;
+  line-height: 1;
+  background: linear-gradient(180deg, #FFF3D4 0%, #E0B873 55%, #A67936 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7));
+}
+
+/* Bottom-Right Metallic Gold Security Barcode */
+.pass-gold-barcode {
+  position: absolute;
+  right: 2%;
+  bottom: 2.4%;
+  z-index: 10;
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(1px, 0.16cqw, 2px);
+  height: clamp(8px, 2.1cqw, 20px);
+  padding: clamp(1.5px, 0.35cqw, 4px) clamp(3px, 0.55cqw, 6px);
+  background: rgba(24, 3, 7, 0.55);
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.pass-gold-barcode span {
+  display: inline-block;
+  width: clamp(1px, 0.18cqw, 2px);
+  height: 100%;
+  background: linear-gradient(180deg, #F6DFAF 0%, #C89D54 65%, #8D6424 100%);
+}
+.pass-gold-barcode span:nth-child(2n) { width: clamp(1.5px, 0.28cqw, 3px); height: 86%; }
+.pass-gold-barcode span:nth-child(3n) { width: 1px; height: 94%; }
+.pass-gold-barcode span:nth-child(5n) { width: clamp(2px, 0.36cqw, 3.5px); height: 100%; }
+
+/* Inner Proportional Landscape Layout (Tighter Editorial Rhythm, Zero Dead Space) */
+.ticket-inner {
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  padding: clamp(7px, 1.8cqw, 16px) clamp(34px, 11.2cqw, 96px) clamp(7px, 1.8cqw, 16px) clamp(26px, 9.8cqw, 86px);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  gap: clamp(2px, 0.5cqw, 5px);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+
+/* Top Institutional Header: Larger Untouched Existing Logos */
+.ticket-header {
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) 1px minmax(0, 1.08fr) 1px minmax(0, 1.12fr);
+  align-items: center;
+  border-bottom: 1px solid rgba(112, 82, 42, 0.38);
+  padding-bottom: clamp(4px, 0.9cqw, 9px);
+  margin-bottom: 0;
+  gap: clamp(4px, 1cqw, 11px);
+}
+
+.ticket-brand-slot {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+}
+
+.ticket-brand-vdiv {
+  width: 1px;
+  height: clamp(20px, 5.2cqw, 46px);
+  background: rgba(112, 82, 42, 0.38);
+}
+
+/* Brand 1: Existing Samanvay Official Emblem + Wordmark Lockup */
+.ticket-brand-samanvay {
+  gap: clamp(4px, 0.85cqw, 9px);
+  justify-content: flex-start;
+}
+
+.ticket-samanvay-crest-bezel {
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
-/* Left: Samanvay Official Emblem (Enlarged & Prominent) */
-.ticket-samanvay-badge .ticket-samanvay-crest-bezel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ticket-samanvay-badge .t-logo-samanvay {
-  width: clamp(78px, 10vw, 98px);
-  height: clamp(78px, 10vw, 98px);
+.ticket-brand-samanvay .t-logo-samanvay {
+  width: clamp(23px, 6.3cqw, 56px);
+  height: clamp(23px, 6.3cqw, 56px);
   border-radius: 50%;
-  border: 2px solid rgba(201, 162, 75, 0.85);
-  box-shadow: 0 0 24px rgba(201, 162, 75, 0.45), 0 6px 18px rgba(0, 0, 0, 0.9);
+  border: 1.5px solid #C89D54;
+  box-shadow: 0 2px 8px rgba(45, 22, 12, 0.28);
   object-fit: cover;
-  background: #000000;
+  background: #0B0907;
   display: block;
 }
 
-/* Right: TSPDC Official Logo (Vertical Shield Crest - Enlarged & Symmetrical) */
-.ticket-tspdc-badge .t-logo-tspdc {
-  width: clamp(78px, 10vw, 98px);
-  height: clamp(78px, 10vw, 98px);
-  object-fit: contain;
-  filter: drop-shadow(0 6px 18px rgba(0, 0, 0, 0.95)) drop-shadow(0 0 20px rgba(201, 162, 75, 0.4));
-  display: block;
-}
-
-/* Center: Fest, Conclave & Credential Ref (No Green Element, Clean Luxury Alignment) */
-.ticket-header-core {
+.brand-samanvay-text {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 0.25rem;
-  flex: 1;
+  align-items: flex-start;
+  min-width: 0;
 }
 
-.ticket-fest-title {
-  font-family: var(--font-cormorant) !important;
-  font-size: clamp(1.25rem, 2.3vw, 1.65rem);
+.brand-samanvay-name {
+  font-family: var(--font-baskerville);
+  font-size: clamp(6.6px, 1.32cqw, 12px);
   font-weight: 700;
-  letter-spacing: 0.16em;
-  color: #FFF3DC;
-  text-shadow: 0 0 14px rgba(201, 162, 75, 0.45);
-  line-height: 1.15;
-  margin: 0;
-}
-
-.ticket-conclave-subtitle {
-  font-family: var(--font-montserrat) !important;
-  font-size: clamp(0.72rem, 1.1vw, 0.84rem);
-  font-weight: 700;
-  letter-spacing: 0.22em;
-  color: #DFC38A;
-  text-transform: uppercase;
-  margin: 0.1rem 0 0.35rem;
-}
-
-.ticket-ref-box {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.65rem;
-  background: rgba(8, 5, 7, 0.85);
-  padding: 0.32rem 0.95rem;
-  border-radius: 4px;
-  border: 1.5px solid rgba(201, 162, 75, 0.65);
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.85), inset 0 0 10px rgba(201, 162, 75, 0.15);
-}
-
-.ticket-ref-box .ref-label {
-  font-family: var(--font-montserrat) !important;
-  font-size: 0.64rem;
-  letter-spacing: 0.18em;
-  color: #DFC38A;
-  font-weight: 700;
-  margin: 0;
-  line-height: 1;
-}
-
-.ticket-ref-box .ref-val {
-  font-family: var(--font-cinzel) !important;
-  font-variant-numeric: lining-nums tabular-nums !important;
-  font-size: clamp(0.92rem, 1.3vw, 1.05rem);
   letter-spacing: 0.12em;
-  color: #FFFFFF;
-  font-weight: 800;
-  text-shadow: 0 0 12px rgba(255, 240, 200, 0.6);
-  margin: 0;
-  line-height: 1;
+  color: #2B171A;
+  line-height: 1.1;
+  white-space: nowrap;
 }
 
-@media (max-width: 680px) {
-  .ticket-header {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.9rem;
-    padding-bottom: 1.1rem;
-  }
-  .ticket-samanvay-badge .t-logo-samanvay {
-    width: 62px;
-    height: 62px;
-  }
-  .ticket-tspdc-badge .t-logo-tspdc {
-    width: 62px;
-    height: 62px;
-  }
-  .ticket-fest-title {
-    font-size: 1.18rem;
-  }
+.brand-samanvay-sub {
+  font-family: var(--font-montserrat);
+  font-size: clamp(4.8px, 0.74cqw, 7px);
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  color: #6B5338;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+/* Brand 2 & 3: Existing Untouched TSHSE & TSPDC Transparent Logos (Slightly Enlarged) */
+.t-logo-tshse,
+.t-logo-tspdc {
+  width: 100%;
+  max-height: clamp(22px, 6.8cqw, 62px);
+  height: auto;
+  object-fit: contain;
+  display: block;
+}
+
+/* Ticket Body */
+.ticket-body {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 0;
+  gap: clamp(2px, 0.65cqw, 7px);
+  padding: clamp(2px, 0.35cqw, 4px) 0;
 }
 
 /* Centerpiece */
 .ticket-gold-emboss-header {
   text-align: center;
-  margin-bottom: 1.6rem;
+  margin-bottom: 0;
+  min-width: 0;
 }
 
-.ticket-eyebrow {
-  display: inline-block;
-  font-size: 0.72rem;
-  letter-spacing: 0.3em;
-  color: var(--color-gold);
+.ticket-accreditation-kicker {
+  display: block;
+  font-family: var(--font-cinzel);
+  font-size: clamp(6px, 1.08cqw, 10.5px);
   font-weight: 700;
-  margin-bottom: 0.4rem;
+  letter-spacing: 0.24em;
+  color: #462B2D;
+  text-transform: uppercase;
+  line-height: 1.15;
+  margin-bottom: clamp(1px, 0.25cqw, 3px);
 }
 
 .ticket-title {
-  font-family: var(--font-bodoni) !important;
-  font-size: clamp(2rem, 4.4vw, 3.2rem);
-  font-weight: 900;
-  line-height: 1.05;
+  font-family: var(--font-baskerville);
+  font-size: clamp(18px, 5.95cqw, 54px);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.02;
   background: linear-gradient(
     180deg,
-    #FFFFFF 0%,
-    #FFF5DC 20%,
-    #F4D386 50%,
-    #C9A24B 80%,
-    #8C641D 100%
+    #6B101F 0%,
+    #4C0813 48%,
+    #2A0309 100%
   );
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 2px 20px rgba(201, 162, 75, 0.55));
-  margin-bottom: 0.4rem;
+  filter: drop-shadow(0 1px 1px rgba(255, 255, 255, 0.55));
+  margin: 0;
 }
 
-.ticket-title-gold-divider {
-  width: 110px;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, #FFF3DC, transparent);
-  margin: 0.6rem auto 0.9rem;
+.ticket-theme-flank {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(4px, 1.1cqw, 11px);
+  margin: clamp(1px, 0.35cqw, 4px) auto clamp(2px, 0.35cqw, 4px);
+  max-width: 86%;
+}
+
+.flank-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(112, 82, 42, 0.48);
+}
+
+.flank-diamond {
+  font-size: clamp(5px, 0.8cqw, 8px);
+  color: #B48444;
+  line-height: 1;
+}
+
+.ticket-theme-subtitle {
+  font-family: var(--font-baskerville);
+  font-style: italic;
+  font-size: clamp(11px, 2.55cqw, 24px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  color: #B48444;
+  line-height: 1.08;
+  white-space: nowrap;
+}
+
+.ticket-pass-ref-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(5px, 1cqw, 10px);
+  flex-wrap: nowrap;
+  margin-bottom: clamp(2px, 0.35cqw, 4px);
+}
+
+.ticket-official-label {
+  font-family: var(--font-cinzel);
+  font-size: clamp(6.5px, 1.18cqw, 11.5px);
+  font-weight: 700;
+  letter-spacing: 0.34em;
+  color: #2B171A;
+  white-space: nowrap;
+}
+
+.ticket-ref-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: clamp(3px, 0.55cqw, 6px);
+  background: rgba(74, 8, 20, 0.92);
+  border: 1px solid #C89D54;
+  border-radius: 999px;
+  padding: clamp(1px, 0.25cqw, 3px) clamp(5px, 0.95cqw, 10px);
+  box-shadow: 0 2px 6px rgba(45, 5, 12, 0.25);
+}
+
+.ticket-ref-pill .ref-label {
+  font-family: var(--font-montserrat);
+  font-size: clamp(5px, 0.72cqw, 7px);
+  letter-spacing: 0.14em;
+  color: #E7C383;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.ticket-ref-pill .ref-val {
+  font-family: var(--font-cinzel);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-size: clamp(6.8px, 1.02cqw, 10px);
+  letter-spacing: 0.08em;
+  color: #FFF8EC;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 .ticket-inst-name {
-  font-size: clamp(1.15rem, 2.4vw, 1.65rem);
+  font-family: var(--font-baskerville);
+  font-size: clamp(9px, 1.65cqw, 15.5px);
   font-weight: 700;
-  color: #FFF3DC;
-  letter-spacing: 0.08em;
-  text-shadow: 0 0 16px rgba(201, 162, 75, 0.4);
+  line-height: 1.2;
+  color: #36171C;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  margin: 0 auto;
+  max-width: 96%;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
 }
 
-/* Two-Column Delegation Dossier Plate */
+/* Two-Column Gold-Framed Delegate Plates — Rich Double-Inset Luxury */
 .ticket-delegates-strip {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: 1.5rem;
-  padding: 1.3rem 1.6rem;
-  background: rgba(12, 8, 12, 0.82);
-  border: 1.5px solid rgba(201, 162, 75, 0.45);
-  border-radius: 6px;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.8), 0 4px 18px rgba(0, 0, 0, 0.6);
-  margin-bottom: 1.4rem;
-}
-
-@media (max-width: 640px) {
-  .ticket-delegates-strip {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-    padding: 1.2rem;
-  }
-  .ticket-delegates-vdivider {
-    display: none;
-  }
-}
-
-.ticket-delegates-vdivider {
-  width: 1px;
-  height: 48px;
-  background: linear-gradient(180deg, transparent, rgba(201, 162, 75, 0.5), transparent);
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(6px, 1.35cqw, 13px);
+  margin-bottom: 0;
 }
 
 .delegate-cell {
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
-}
-
-.del-header {
-  display: flex;
   align-items: center;
-  gap: 0.35rem;
-}
-
-.del-header .del-icon {
-  color: var(--color-gold);
-  font-size: 0.65rem;
+  justify-content: center;
+  text-align: center;
+  gap: clamp(1.5px, 0.3cqw, 3.5px);
+  padding: clamp(5px, 1.15cqw, 12px) clamp(6px, 1.4cqw, 14px);
+  background: linear-gradient(180deg, rgba(255, 252, 246, 0.72) 0%, rgba(247, 238, 224, 0.52) 100%);
+  border: 1px solid rgba(184, 141, 78, 0.75);
+  outline: 1px solid rgba(184, 141, 78, 0.25);
+  outline-offset: -4px;
+  box-shadow: inset 0 0 14px rgba(184, 141, 78, 0.12), 0 2px 8px rgba(64, 38, 18, 0.08);
+  min-width: 0;
 }
 
 .del-role {
-  font-size: 0.68rem;
+  font-family: var(--font-cinzel);
+  font-size: clamp(5.6px, 0.88cqw, 8.8px);
   font-weight: 700;
   letter-spacing: 0.16em;
-  color: #DFC38A;
+  color: #6B5035;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.del-rule {
+  width: clamp(22px, 5cqw, 46px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(184, 141, 78, 0.68), transparent);
+  margin: clamp(0.5px, 0.15cqw, 2px) 0;
 }
 
 .del-name {
-  font-size: 1.15rem;
+  font-family: var(--font-baskerville);
+  font-size: clamp(9.8px, 1.95cqw, 18.5px);
   font-weight: 700;
-  color: #FFFFFF;
-  letter-spacing: 0.02em;
+  color: #201214;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.del-phone-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(2px, 0.4cqw, 4px);
+}
+
+.del-phone-icon {
+  width: clamp(6.5px, 1cqw, 10px);
+  height: clamp(6.5px, 1cqw, 10px);
+  color: #9A6E38;
+  flex-shrink: 0;
 }
 
 .del-phone {
-  font-size: 0.84rem;
+  font-family: var(--font-montserrat);
+  font-size: clamp(7.5px, 1.25cqw, 12px);
   font-weight: 600;
-  color: #C8BFB0;
-  letter-spacing: 0.06em;
+  color: #3D282A;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+  white-space: nowrap;
 }
 
-/* Logistics & Conclave Protocol Strip */
+/* 3-Column Conclave Protocol Strip with Circular Gold Icons */
 .ticket-logistics-bar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) 1px minmax(0, 1fr) 1px minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: 0.8rem;
-  padding: 0.8rem 1rem;
-  background: rgba(0, 0, 0, 0.4);
-  border: 1px solid rgba(201, 162, 75, 0.25);
-  border-radius: 4px;
-  margin-bottom: 1.2rem;
-  flex-wrap: wrap;
+  gap: clamp(4px, 0.9cqw, 10px);
+  padding: clamp(3px, 0.7cqw, 8px) clamp(2px, 0.6cqw, 6px);
+  background: transparent;
+  border: none;
+  margin-bottom: 0;
   text-align: center;
 }
 
+.log-vdiv {
+  width: 1px;
+  height: clamp(18px, 4.2cqw, 38px);
+  background: rgba(112, 82, 42, 0.35);
+}
+
 .logistics-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(1px, 0.3cqw, 3px);
+  min-width: 0;
+}
+
+.log-head {
   display: inline-flex;
-  align-items: baseline;
-  gap: 0.35rem;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(3px, 0.55cqw, 6px);
+}
+
+.log-icon-badge {
+  width: clamp(12px, 2.25cqw, 21px);
+  height: clamp(12px, 2.25cqw, 21px);
+  border-radius: 50%;
+  border: 1px solid #9D7139;
+  color: #6E4A20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.log-icon-badge svg {
+  width: 62%;
+  height: 62%;
 }
 
 .log-label {
-  font-size: 0.66rem;
+  font-family: var(--font-cinzel);
+  font-size: clamp(5.8px, 0.88cqw, 8.8px);
   letter-spacing: 0.14em;
-  color: var(--color-gold);
+  color: #462B2D;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 .log-val {
-  font-size: 0.82rem;
-  color: #F4EDE0;
+  font-family: var(--font-montserrat);
+  font-size: clamp(6.6px, 1.05cqw, 10.5px);
+  color: #2A191B;
   font-weight: 600;
+  line-height: 1.18;
+  max-width: 100%;
+  white-space: normal;
+  word-break: break-word;
 }
 
-.log-sep {
-  color: var(--color-gold);
-  font-size: 0.65rem;
-}
-
-/* Security Barcode & VIP Hologram Strip */
+/* Bottom Motto Strip Flanked by Rules */
 .ticket-security-strip {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  border-top: 1px dashed rgba(201, 162, 75, 0.35);
-  padding-top: 0.9rem;
-  margin-bottom: 1.8rem;
-  flex-wrap: wrap;
-  gap: 0.8rem;
+  justify-content: center;
+  border-top: none;
+  padding-top: clamp(2px, 0.45cqw, 5px);
+  padding-right: clamp(28px, 5cqw, 44px);
+  margin-bottom: 0;
+  flex-wrap: nowrap;
+  gap: clamp(5px, 1cqw, 10px);
 }
 
-.ticket-barcode-lines {
-  display: flex;
-  gap: 2px;
-  height: 22px;
-  align-items: flex-end;
+.sec-line {
+  flex: 1;
+  height: 1px;
+  background: rgba(112, 82, 42, 0.38);
 }
-
-.ticket-barcode-lines span {
-  display: inline-block;
-  width: 2px;
-  height: 100%;
-  background: rgba(255, 235, 185, 0.65);
-}
-
-.ticket-barcode-lines span:nth-child(2n) { width: 3px; height: 85%; }
-.ticket-barcode-lines span:nth-child(3n) { width: 1.5px; height: 92%; }
-.ticket-barcode-lines span:nth-child(5n) { width: 4px; height: 100%; }
 
 .security-hash {
-  font-size: 0.64rem;
-  letter-spacing: 0.16em;
-  color: #DFC38A;
-  font-weight: 600;
-}
-
-.security-seal-hologram {
-  font-size: 0.65rem;
-  letter-spacing: 0.18em;
-  padding: 0.2rem 0.6rem;
-  background: linear-gradient(135deg, rgba(201, 162, 75, 0.25), rgba(90, 15, 26, 0.4));
-  border: 1px solid rgba(201, 162, 75, 0.5);
-  border-radius: 3px;
-  color: #FFF3DC;
+  font-family: var(--font-cinzel);
+  font-size: clamp(5px, 0.85cqw, 8.8px);
+  letter-spacing: clamp(0.08em, 0.2cqw, 0.2em);
+  color: #362023;
   font-weight: 700;
+  white-space: nowrap;
 }
 
 /* ==========================================================================
-   THE FOUR LUXURY COUTURE ACTION BUTTONS (FIXED FROM RAW WHITE RECTANGLES)
+   VIP PASS ACTION DOCK (BELOW LANDSCAPE CARD — TOUCH-FRIENDLY & RESPONSIVE)
    ========================================================================== */
+.ticket-action-dock {
+  width: 100%;
+  max-width: 860px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+}
+
 .ticket-actions {
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 1rem;
+  gap: 0.75rem;
   flex-wrap: wrap;
+}
+
+.ticket-actions button {
+  min-height: 46px;
+}
+
+.ticket-secondary-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ticket-action-feedback {
+  min-height: 1.4rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-align: center;
+  color: #DFC38A;
+  padding: 0.35rem 0.9rem;
+  border-radius: 999px;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.ticket-action-feedback.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.ticket-action-feedback.is-success {
+  color: #D4FCE4;
+  background: rgba(16, 52, 38, 0.75);
+  border: 1px solid rgba(37, 211, 102, 0.45);
+}
+
+.ticket-action-feedback.is-error {
+  color: #FFD6DC;
+  background: rgba(90, 15, 26, 0.82);
+  border: 1px solid rgba(255, 130, 145, 0.5);
+}
+
+.ticket-action-feedback.is-info {
+  color: #FFF3DC;
+  background: rgba(201, 162, 75, 0.16);
+  border: 1px solid rgba(201, 162, 75, 0.45);
+}
+
+@media (max-width: 640px) {
+  .ticket-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+  }
+  .ticket-actions .btn-ticket-primary {
+    grid-column: 1 / -1;
+    justify-content: center;
+    width: 100%;
+  }
+  .ticket-actions button {
+    justify-content: center;
+    width: 100%;
+    padding: 0.75rem 0.9rem;
+    font-size: 0.78rem;
+  }
+}
+
+@media (max-width: 390px) {
+  .ticket-actions {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* 1. Primary: Download VIP Pass in 24K Liquid Gold */
 .btn-ticket-primary {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.55rem;
-  padding: 0.85rem 1.6rem;
+  padding: 0.85rem 1.45rem;
   background: linear-gradient(
     135deg,
     #FFFFFF 0%,
@@ -3005,43 +3341,37 @@ body:hover .cursor-ring { opacity: 1; }
   border: 1.5px solid #FFEBB5;
   border-radius: 6px;
   color: #120A05 !important;
-  font-family: var(--font-montserrat) !important;
-  font-size: 0.88rem;
+  font-family: var(--font-montserrat);
+  font-size: 0.85rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.03em;
   cursor: pointer;
-  box-shadow: 0 6px 25px rgba(201, 162, 75, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  box-shadow: 0 6px 24px rgba(201, 162, 75, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.8);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .btn-ticket-primary:hover {
-  transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 0 35px rgba(255, 240, 190, 0.9), inset 0 1px 0 #FFFFFF;
-  background: linear-gradient(
-    135deg,
-    #FFFFFF 0%,
-    #FFF8E7 25%,
-    #DFC38A 65%,
-    #B8923D 100%
-  );
+  transform: translateY(-2px) scale(1.015);
+  box-shadow: 0 0 32px rgba(255, 240, 190, 0.85), inset 0 1px 0 #FFFFFF;
 }
 
-/* 2. Secondary: Add to Calendar (.ics) */
+/* 2. Secondary: Save / Preview & Add to Calendar (.ics) */
 .btn-ticket-secondary {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.85rem 1.5rem;
-  background: rgba(22, 16, 22, 0.88);
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.3rem;
+  background: rgba(22, 16, 22, 0.9);
   border: 1.5px solid rgba(201, 162, 75, 0.65);
   border-radius: 6px;
   color: #FFF3DC !important;
-  font-family: var(--font-montserrat) !important;
-  font-size: 0.86rem;
+  font-family: var(--font-montserrat);
+  font-size: 0.83rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -3057,18 +3387,19 @@ body:hover .cursor-ring { opacity: 1; }
 .btn-ticket-whatsapp {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  padding: 0.85rem 1.5rem;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.3rem;
   background: linear-gradient(135deg, rgba(16, 52, 38, 0.95) 0%, rgba(8, 30, 22, 0.98) 100%);
   border: 1.5px solid rgba(37, 211, 102, 0.7);
   border-radius: 6px;
   color: #D4FCE4 !important;
-  font-family: var(--font-montserrat) !important;
-  font-size: 0.86rem;
+  font-family: var(--font-montserrat);
+  font-size: 0.83rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   cursor: pointer;
-  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65);
   transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -3084,14 +3415,16 @@ body:hover .cursor-ring { opacity: 1; }
 .btn-ticket-ghost {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.4rem;
-  padding: 0.85rem 1.4rem;
+  min-height: 40px;
+  padding: 0.55rem 1.25rem;
   background: transparent;
   border: 1px solid rgba(201, 162, 75, 0.35);
-  border-radius: 6px;
+  border-radius: 999px;
   color: #C8BFB0 !important;
-  font-family: var(--font-montserrat) !important;
-  font-size: 0.84rem;
+  font-family: var(--font-montserrat);
+  font-size: 0.78rem;
   font-weight: 600;
   letter-spacing: 0.03em;
   cursor: pointer;
@@ -3116,6 +3449,114 @@ body:hover .cursor-ring { opacity: 1; }
   filter: grayscale(0.6) !important;
   box-shadow: none !important;
   transform: none !important;
+}
+
+/* ==========================================================================
+   HIGH-RES VIP PASS PREVIEW & SAVE MODAL
+   ========================================================================== */
+.pass-preview-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 10050;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.pass-preview-modal[hidden] {
+  display: none !important;
+}
+
+.pass-preview-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(6, 4, 7, 0.86);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.pass-preview-dialog {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 780px;
+  background: linear-gradient(165deg, #1A1219 0%, #0D090D 100%);
+  border: 1.5px solid rgba(201, 162, 75, 0.6);
+  border-radius: 10px;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.95), 0 0 50px rgba(201, 162, 75, 0.22);
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.pass-preview-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pass-preview-eyebrow {
+  display: block;
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  color: #DFC38A;
+  font-weight: 700;
+}
+
+.pass-preview-title {
+  font-size: clamp(1.2rem, 3vw, 1.6rem);
+  color: #FFFFFF;
+  margin-top: 0.15rem;
+}
+
+.pass-preview-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 162, 75, 0.45);
+  background: rgba(20, 14, 19, 0.9);
+  color: #FFF3DC;
+  font-size: 1.4rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.pass-preview-image-frame {
+  width: 100%;
+  aspect-ratio: 1.414 / 1;
+  background: #090605;
+  border: 1px solid rgba(201, 162, 75, 0.4);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.pass-preview-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.pass-preview-hint {
+  font-size: 0.78rem;
+  color: #C8BFB0;
+  text-align: center;
+  line-height: 1.45;
+}
+
+.pass-preview-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
 }
 
 /* ==========================================================================
@@ -3271,10 +3712,10 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .insta-handle {
-  font-family: var(--font-cinzel) !important;
-  font-size: 0.94rem;
+  font-family: var(--font-montserrat) !important;
+  font-size: 0.92rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: #FFF3DC;
   line-height: 1.2;
 }
@@ -3369,19 +3810,19 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .flow-brand {
-  font-family: var(--font-cormorant) !important;
-  font-size: 1.4rem;
+  font-family: var(--font-baskerville) !important;
+  font-size: 1.28rem;
   font-weight: 700;
-  letter-spacing: 0.18em;
+  letter-spacing: 0.14em;
   color: #FFF2D1;
   text-shadow: 0 0 15px rgba(201, 162, 75, 0.45);
 }
 
 .flow-theme {
-  font-family: var(--font-cormorant) !important;
-  font-size: 1.18rem;
-  font-weight: 600;
-  letter-spacing: 0.22em;
+  font-family: var(--font-baskerville) !important;
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
   color: #DFC38A;
 }
 
@@ -3570,11 +4011,11 @@ body:hover .cursor-ring { opacity: 1; }
 .footer-giant-wordmark {
   margin: 0 auto;
   text-align: center;
-  font-family: var(--font-cormorant) !important;
-  font-size: clamp(2.6rem, 12vw, 10.5rem);
+  font-family: var(--font-baskerville) !important;
+  font-size: clamp(2.1rem, 10vw, 8.6rem);
   font-weight: 700;
-  letter-spacing: clamp(0.06em, 1.2vw, 0.14em);
-  line-height: 1.02;
+  letter-spacing: clamp(0.05em, 0.9vw, 0.11em);
+  line-height: 1.04;
   text-transform: uppercase;
   width: auto;
   max-width: 100%;
@@ -3717,8 +4158,8 @@ body:hover .cursor-ring { opacity: 1; }
   }
 
   .main-samanvay-display {
-    font-size: clamp(2.8rem, 14vw, 5.2rem);
-    letter-spacing: 0.08em;
+    font-size: clamp(2rem, 9.8vw, 3.9rem);
+    letter-spacing: 0.05em;
   }
 
   .velvet-ribbon-upper-wrap {
@@ -3735,7 +4176,7 @@ body:hover .cursor-ring { opacity: 1; }
   }
 
   .poster-met-gala-title {
-    font-size: clamp(2.9rem, 14.5vw, 5.4rem);
+    font-size: clamp(2.4rem, 12vw, 4.8rem);
     letter-spacing: 0.08em;
   }
 
@@ -3789,7 +4230,7 @@ body:hover .cursor-ring { opacity: 1; }
 
   /* VIP Accreditation Form */
   .section-rsvp {
-    padding: 2.8rem 0.75rem 3.5rem;
+    padding: 2.6rem 0.625rem 3.5rem;
   }
   .lead-heading {
     font-size: clamp(1.9rem, 8vw, 2.8rem);
@@ -3797,8 +4238,11 @@ body:hover .cursor-ring { opacity: 1; }
   .lead-desc {
     font-size: 0.8rem;
   }
-  .rsvp-card-front, .rsvp-card-back {
+  .rsvp-card-front {
     padding: 1.8rem 1rem;
+  }
+  .rsvp-card-back {
+    padding: 0;
   }
   .form-accreditation-banner {
     margin-bottom: 1.8rem;
@@ -3884,8 +4328,8 @@ body:hover .cursor-ring { opacity: 1; }
     padding: 1.5rem 0 0.5rem;
   }
   .footer-giant-wordmark {
-    font-family: var(--font-cormorant) !important;
-    font-size: clamp(2rem, 10.5vw, 4.6rem);
+    font-family: var(--font-baskerville) !important;
+    font-size: clamp(1.75rem, 9vw, 3.8rem);
     letter-spacing: 0.05em;
     line-height: 1.08;
   }
@@ -3902,10 +4346,10 @@ body:hover .cursor-ring { opacity: 1; }
     padding: 1.8rem 0.85rem 1.8rem;
   }
   .main-samanvay-display {
-    font-size: clamp(2.5rem, 14vw, 3.8rem);
+    font-size: clamp(1.85rem, 9.4vw, 3rem);
   }
   .poster-met-gala-title {
-    font-size: clamp(2.6rem, 14.5vw, 4rem);
+    font-size: clamp(2.1rem, 11vw, 3.4rem);
   }
   .velvet-ribbon-upper-wrap {
     height: 45px;
@@ -3914,7 +4358,7 @@ body:hover .cursor-ring { opacity: 1; }
     height: 48px;
   }
   .footer-giant-wordmark {
-    font-size: clamp(1.8rem, 10vw, 3.6rem);
+    font-size: clamp(1.6rem, 8.6vw, 3.1rem);
     letter-spacing: 0.04em;
     line-height: 1.1;
   }
@@ -3931,8 +4375,9 @@ body:hover .cursor-ring { opacity: 1; }
     print-color-adjust: exact !important;
   }
   .preloader-overlay, .envelope-viewport, .couture-header, .section-hero-card,
-  .section-the-evening, .couture-footer, .audio-control-wrap, .ticket-actions,
-  .cursor-ring, .cursor-dot {
+  .section-the-evening, .section-evening-details, .section-lead-header, .couture-footer,
+  .audio-control-wrap, .ticket-action-dock, .ticket-actions, .pass-preview-modal,
+  .cursor-ring, .cursor-dot, .floating-register-pill {
     display: none !important;
   }
   .section-rsvp {
@@ -3946,26 +4391,28 @@ body:hover .cursor-ring { opacity: 1; }
     position: static !important;
     transform: none !important;
     box-shadow: none !important;
-    border: 2px solid #C9A24B !important;
-    background: #140E14 !important;
+    border: none !important;
+    background: transparent !important;
     color: #FFFFFF !important;
-    -webkit-print-color-adjust: exact !important;
-    print-color-adjust: exact !important;
+    padding: 0 !important;
   }
   .golden-ticket {
-    background: #181118 !important;
-    border: 2px solid #C9A24B !important;
+    background: #F5ECE0 !important;
+    border: 2px solid #C89D54 !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
     margin: 0 auto;
   }
-  .t-logo-samanvay, .t-logo-tspdc {
+  .t-logo-samanvay, .t-logo-tshse, .t-logo-tspdc {
     display: block !important;
     -webkit-print-color-adjust: exact !important;
     print-color-adjust: exact !important;
   }
-  .ticket-inst-name, .ref-val {
-    color: #FFFFFF !important;
+  .ticket-inst-name {
+    color: #36171C !important;
+  }
+  .ref-val {
+    color: #FFF8EC !important;
   }
 }
 
@@ -4135,6 +4582,7 @@ body:hover .cursor-ring { opacity: 1; }
   font-size: 0.82rem;
   font-weight: 700;
   letter-spacing: 0.06em;
+  white-space: nowrap;
   box-shadow: 0 8px 26px rgba(0, 0, 0, 0.85), 0 0 16px rgba(201, 162, 75, 0.35);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -4209,33 +4657,40 @@ body:hover .cursor-ring { opacity: 1; }
 }
 
 .evening-card {
-  padding: 2.2rem 1.8rem;
-  background: rgba(20, 15, 20, 0.85);
-  border: 1px solid rgba(201, 162, 75, 0.3);
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 2.3rem 1.9rem;
+  background: linear-gradient(165deg, rgba(24, 17, 23, 0.92) 0%, rgba(14, 10, 14, 0.96) 100%);
+  border: 1px solid rgba(201, 162, 75, 0.32);
   position: relative;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
-  transition: transform 0.3s ease, border-color 0.3s ease;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.75), inset 0 1px 0 rgba(255, 243, 220, 0.12);
+  transition: transform 0.35s var(--ease-couture), border-color 0.35s ease, box-shadow 0.35s ease;
 }
 
 .evening-card:hover {
-  transform: translateY(-3px);
-  border-color: rgba(201, 162, 75, 0.6);
+  transform: translateY(-4px);
+  border-color: rgba(223, 195, 138, 0.65);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.85), 0 0 26px rgba(90, 15, 26, 0.35), inset 0 1px 0 rgba(255, 243, 220, 0.25);
 }
 
 .card-eyebrow {
   display: block;
-  font-size: 0.74rem;
+  font-family: var(--font-cinzel);
+  font-size: 0.7rem;
   letter-spacing: 0.22em;
   color: var(--color-gold);
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.65rem;
   font-weight: 700;
 }
 
 .card-headline {
-  font-size: 1.5rem;
+  font-family: var(--font-baskerville);
+  font-size: 1.38rem;
   color: #FFFFFF;
-  margin-bottom: 0.8rem;
-  font-weight: 600;
+  margin-bottom: 0.85rem;
+  font-weight: 700;
+  line-height: 1.25;
 }
 
 .card-copy {
@@ -4603,9 +5058,7 @@ body:hover .cursor-ring { opacity: 1; }
 
 /* GPU Compositor Layer Optimization for Mid-Range & Mobile Devices */
 .paparazzi-canvas,
-.camera-flash,
-.rsvp-card-flipper,
-.golden-ticket {
+.camera-flash {
   transform: translateZ(0);
   backface-visibility: hidden;
 }
