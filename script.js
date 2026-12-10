@@ -994,6 +994,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
   let currentStepIndex = 1;
 
+  function escapeHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
   function setError(fieldId, msg) {
     const errSpan = document.getElementById(`err-${fieldId}`);
     const input = document.getElementById(fieldId);
@@ -1767,7 +1776,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
           if (globalError) {
             globalError.className = 'form-global-error warning font-montserrat';
-            globalError.innerHTML = `<strong>✦ Conclave Capacity Reached:</strong> ${result.message || 'All 101 VIP Credential allocations (IDs 199-299) have been granted.'}<br><p style="margin-top:0.6rem;font-size:0.8rem;color:#E6DCB8;">For delegation inquiries or observer accreditations, please contact the festival secretariat at <strong>samanvay@tspdc.in</strong> or <strong>+91 93215 21258</strong>.</p>`;
+            const safeExhaustedMsg = escapeHtml(result.message || 'All 101 VIP Credential allocations (IDs 199-299) have been granted.');
+            globalError.innerHTML = `<strong>✦ Conclave Capacity Reached:</strong> ${safeExhaustedMsg}<br><p style="margin-top:0.6rem;font-size:0.8rem;color:#E6DCB8;">For delegation inquiries or observer accreditations, please contact the festival secretariat at <strong>samanvay@tspdc.in</strong> or <strong>+91 93215 21258</strong>.</p>`;
             globalError.style.display = 'block';
             globalError.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
@@ -1786,7 +1796,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
           if (globalError) {
             globalError.className = 'form-global-error warning font-quicksand';
-            globalError.innerHTML = `<strong>✦ Delegation Already Accredited:</strong> ${result.message}<br><button type="button" id="btn-view-existing-ticket" class="font-quicksand" style="margin-top:0.8rem;padding:0.45rem 1.2rem;border-radius:4px;background:#C9A24B;color:#150A10;font-weight:700;font-size:0.82rem;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:0.4rem;">✦ View Issued VIP Pass &amp; Credentials →</button>`;
+            const safeDuplicateMsg = escapeHtml(result.message || 'A delegation with this contact number is already accredited.');
+            globalError.innerHTML = `<strong>✦ Delegation Already Accredited:</strong> ${safeDuplicateMsg}<br><button type="button" id="btn-view-existing-ticket" class="font-quicksand" style="margin-top:0.8rem;padding:0.45rem 1.2rem;border-radius:4px;background:#C9A24B;color:#150A10;font-weight:700;font-size:0.82rem;border:none;cursor:pointer;display:inline-flex;align-items:center;gap:0.4rem;">✦ View Issued VIP Pass &amp; Credentials →</button>`;
             globalError.style.display = 'block';
             globalError.scrollIntoView({ behavior: 'smooth', block: 'center' });
 
@@ -1871,8 +1882,12 @@ document.addEventListener('DOMContentLoaded', () => {
         // Reset form inputs & draft safely
         try { sessionStorage.removeItem(DRAFT_KEY); } catch (_) {}
         rsvpForm.reset();
-        if (clPhotoDropzone) clPhotoDropzone.classList.remove('has-file');
-        if (aclPhotoDropzone) aclPhotoDropzone.classList.remove('has-file');
+        if (clPhotoDropzone) clPhotoDropzone.classList.remove('has-file', 'has-error');
+        if (aclPhotoDropzone) aclPhotoDropzone.classList.remove('has-file', 'has-error');
+        clearError('cl_photo');
+        clearError('acl_photo');
+        if (clPreviewThumb) clPreviewThumb.removeAttribute('src');
+        if (aclPreviewThumb) aclPreviewThumb.removeAttribute('src');
         if (clPreviewStrip) clPreviewStrip.style.display = 'none';
         if (clDropzoneContent) clDropzoneContent.style.display = 'flex';
         if (aclPreviewStrip) aclPreviewStrip.style.display = 'none';
@@ -1906,7 +1921,8 @@ document.addEventListener('DOMContentLoaded', () => {
           }
           if (globalError) {
             globalError.className = 'form-global-error warning font-quicksand';
-            globalError.innerHTML = `<strong>✦ Network Timeout / Uncertainty:</strong> ${err.message}<br><span style="margin-top:0.4rem;display:inline-block;color:#E6DCB8;font-size:0.8rem;">Your details have been preserved. Click <strong>"Retry Accreditation Submission"</strong> below to securely verify or complete your registration using your existing request key.</span>`;
+            const safeRetryMsg = escapeHtml(err.message || 'Temporary network interruption.');
+            globalError.innerHTML = `<strong>✦ Network Timeout / Uncertainty:</strong> ${safeRetryMsg}<br><span style="margin-top:0.4rem;display:inline-block;color:#E6DCB8;font-size:0.8rem;">Your details have been preserved. Click <strong>"Retry Accreditation Submission"</strong> below to securely verify or complete your registration using your existing request key.</span>`;
             globalError.style.display = 'block';
             globalError.scrollIntoView({ behavior: 'smooth', block: 'center' });
           }
@@ -3150,11 +3166,14 @@ document.addEventListener('DOMContentLoaded', () => {
       if (ticketAclPhoneDisplay) ticketAclPhoneDisplay.textContent = '—';
 
       if (rsvpForm) rsvpForm.reset();
-      [collegeInput, clNameInput, clPhoneInput, aclNameInput, aclPhoneInput].forEach((inp) => {
+      [collegeInput, clNameInput, clPhoneInput, aclNameInput, aclPhoneInput, clPhotoInput, aclPhotoInput].forEach((inp) => {
         if (inp) clearError(inp.id);
       });
-      if (clPhotoDropzone) clPhotoDropzone.classList.remove('has-file');
-      if (aclPhotoDropzone) aclPhotoDropzone.classList.remove('has-file');
+      if (clPhotoDropzone) clPhotoDropzone.classList.remove('has-file', 'has-error');
+      if (aclPhotoDropzone) aclPhotoDropzone.classList.remove('has-file', 'has-error');
+      if (clPreviewThumb) clPreviewThumb.removeAttribute('src');
+      if (aclPreviewThumb) aclPreviewThumb.removeAttribute('src');
+      if (passPreviewImg) passPreviewImg.removeAttribute('src');
       if (clPreviewStrip) clPreviewStrip.style.display = 'none';
       if (clDropzoneContent) clDropzoneContent.style.display = 'flex';
       if (aclPreviewStrip) aclPreviewStrip.style.display = 'none';
