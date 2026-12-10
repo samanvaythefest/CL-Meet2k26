@@ -1698,7 +1698,12 @@ document.addEventListener('DOMContentLoaded', () => {
           clPhotoFile,
           aclPhotoFile,
           idempotencyKey: activeIdempotencyKey,
-          institutionSecret
+          institutionSecret,
+          onStatusUpdate: (statusMsg) => {
+            if (btnTextEl && currentRegistrationState === RegistrationState.SUBMITTING) {
+              btnTextEl.textContent = statusMsg;
+            }
+          }
         });
 
         loadingTimers.forEach(t => clearTimeout(t));
@@ -1717,7 +1722,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (btnBackToStep3) btnBackToStep3.disabled = false;
 
           if (globalError) {
-            globalError.className = 'form-global-error warning font-quicksand';
+            globalError.className = 'form-global-error warning font-montserrat';
             globalError.innerHTML = `<strong>✦ Conclave Capacity Reached:</strong> ${result.message || 'All 101 VIP Credential allocations (IDs 199-299) have been granted.'}<br><p style="margin-top:0.6rem;font-size:0.8rem;color:#E6DCB8;">For delegation inquiries or observer accreditations, please contact the festival secretariat at <strong>samanvay@tspdc.in</strong> or <strong>+91 93215 21258</strong>.</p>`;
             globalError.style.display = 'block';
             globalError.scrollIntoView({ behavior: 'smooth', block: 'center' });

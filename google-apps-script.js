@@ -57,7 +57,7 @@ var CONFIG = {
   TIMEZONE: "Asia/Kolkata",
   DRIVE_FOLDER_NAME: "Samanvay 2027 CL Meet ID Cards",
   MAX_PHOTO_BYTES: 5 * 1024 * 1024, // Strict 5 MB decoded binary limit per photo
-  LOCK_TIMEOUT_MS: 10000,           // 10s ScriptLock acquisition window
+  LOCK_TIMEOUT_MS: 28000,           // 28s ScriptLock window for 50+ concurrent bursts
   IDEMPOTENCY_TTL_SEC: 21600        // 6 hours cache window
 };
 
@@ -354,6 +354,9 @@ function doPost(e) {
   var cache = CacheService.getScriptCache();
   var uploadedFileIds = [];
   var uploadedFiles = [];
+  var rateKey = "";
+  var rateLockToken = "";
+  var ownsRateKey = false;
 
   try {
     if (!e || !e.postData || !e.postData.contents) {
@@ -443,15 +446,18 @@ function doPost(e) {
       });
     }
 
-    // 5. Rate Limiting Throttling Guard (30s window per contact number)
-    var rateKey = "rate_" + clPhone;
-    if (cache.get(rateKey)) {
+    // 5. Rate Limiting Throttling Guard (20s window per phone; same idempotencyKey retry is allowed through)
+    rateKey = "rate_" + clPhone;
+    rateLockToken = idempotencyKey ? ("idem:" + idempotencyKey) : ("anon:" + new Date().getTime() + "_" + Math.random());
+    var activeRateToken = cache.get(rateKey);
+    if (activeRateToken && activeRateToken !== rateLockToken) {
       return jsonResponse({
         status: "busy",
         message: "A submission request is already being processed for this contact number. Please wait a few seconds."
       });
     }
-    cache.put(rateKey, "1", 30);
+    cache.put(rateKey, rateLockToken, 20);
+    ownsRateKey = true;
 
     var sheet = getTargetSheet();
     initializeSheet(sheet);
@@ -650,24 +656,11 @@ function doPost(e) {
       finalRefId = VIP_ID_CONFIG.PREFIX + allocatedNumber;
       timestampStr = Utilities.formatDate(new Date(), CONFIG.TIMEZONE, "dd/MM/yyyy HH:mm:ss 'IST'");
 
-      // Rename uploaded Drive files to match authoritative refId
-      if (clFileObj) {
-        try {
-          var cleanClFile = (clName || "CL").replace(/[^a-zA-Z0-9_-]/g, "_");
-          clFileObj.setName("CL_ID_" + finalRefId + "_" + cleanClFile + "." + clExt);
-        } catch (_) {}
-      }
-
-      if (aclFileObj) {
-        try {
-          var cleanAclFile = (aclName || "ACL").replace(/[^a-zA-Z0-9_-]/g, "_");
-          aclFileObj.setName("ACL_ID_" + finalRefId + "_" + cleanAclFile + "." + aclExt);
-        } catch (_) {}
-      }
-
-      // Append Row in Exact 10-Column Sequence:
-      // [1] ID, [2] Timestamp, [3] College, [4] CL Name, [5] CL Phone, [6] ACL Name, [7] ACL Phone, [8] CL Photo, [9] ACL Photo, [10] Status
-      sheet.appendRow([
+      // Batched Sheet Write & Verification inside minimal critical section (Drive renames run AFTER lock release)
+      var targetRow = Math.max(2, currentLastRow + 1);
+      var rowRange = sheet.getRange(targetRow, 1, 1, HEADERS.length);
+      rowRange.setNumberFormats([["@", "@", "@", "@", "@", "@", "@", "@", "@", "@"]]);
+      rowRange.setValues([[
         finalRefId,
         timestampStr,
         collegeName,
@@ -678,33 +671,41 @@ function doPost(e) {
         clPhotoRef,
         aclPhotoRef,
         "Accredited"
-      ]);
+      ]]);
+      rowRange.setHorizontalAlignments([[
+        "center", "center", "left", "left", "center", "left", "center", "left", "left", "center"
+      ]]);
 
-      // Flush write to guarantee sheet commit before verifying
+      var statusCell = rowRange.getCell(1, 10);
+      statusCell.setFontWeight("bold");
+      statusCell.setFontColor("#25855A"); // Emerald green status text
+
+      // Flush write to guarantee sheet commit before releasing ScriptLock
       SpreadsheetApp.flush();
 
-      // Verify the appended row matches the allocated ID
-      var newRow = sheet.getLastRow();
-      var verifiedRefId = sheet.getRange(newRow, 1).getValue();
+      // Verify the committed row matches the allocated ID
+      var verifiedRefId = rowRange.getCell(1, 1).getValue();
       if (String(verifiedRefId).trim() !== finalRefId) {
         throw new Error("Sheet write verification mismatch. Expected " + finalRefId + " but recorded " + verifiedRefId);
       }
 
-      // Enforce text formatting on mobile numbers
-      sheet.getRange(newRow, 5).setNumberFormat("@");
-      sheet.getRange(newRow, 7).setNumberFormat("@");
-
-      // Alignments & Visual Status
-      sheet.getRange(newRow, 1).setHorizontalAlignment("center");
-      sheet.getRange(newRow, 2).setHorizontalAlignment("center");
-      sheet.getRange(newRow, 5).setHorizontalAlignment("center");
-      sheet.getRange(newRow, 7).setHorizontalAlignment("center");
-      sheet.getRange(newRow, 10).setHorizontalAlignment("center");
-      sheet.getRange(newRow, 10).setFontWeight("bold");
-      sheet.getRange(newRow, 10).setFontColor("#25855A"); // Emerald green status text
-
     } finally {
       lock.releaseLock();
+    }
+
+    // Rename uploaded Drive files OUTSIDE ScriptLock so concurrent writes stay ~300ms fast
+    if (clFileObj) {
+      try {
+        var cleanClFile = (clName || "CL").replace(/[^a-zA-Z0-9_-]/g, "_");
+        clFileObj.setName("CL_ID_" + finalRefId + "_" + cleanClFile + "." + clExt);
+      } catch (_) {}
+    }
+
+    if (aclFileObj) {
+      try {
+        var cleanAclFile = (aclName || "ACL").replace(/[^a-zA-Z0-9_-]/g, "_");
+        aclFileObj.setName("ACL_ID_" + finalRefId + "_" + cleanAclFile + "." + aclExt);
+      } catch (_) {}
     }
 
     // 9. Prepare and Cache Authoritative Success Response
@@ -724,7 +725,6 @@ function doPost(e) {
       saveIdempotentResponse(idempotencyKey, successResponse);
     }
 
-    cache.remove(rateKey);
     return jsonResponse(successResponse);
 
   } catch (globalErr) {
@@ -734,6 +734,14 @@ function doPost(e) {
       status: "error",
       message: "Server error occurred during accreditation processing: " + globalErr.message
     });
+  } finally {
+    if (ownsRateKey && rateKey) {
+      try {
+        if (cache.get(rateKey) === rateLockToken) {
+          cache.remove(rateKey);
+        }
+      } catch (_) {}
+    }
   }
 }
 

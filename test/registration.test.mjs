@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import {
   generateMetGalaRefId,
   generateIdempotencyKey,
+  submitDelegation,
   MAX_IMAGE_FILE_SIZE,
   ALLOWED_IMAGE_TYPES,
   ALLOWED_IMAGE_EXTENSIONS
@@ -527,5 +528,182 @@ describe('5. REGISTRATION STATE MACHINE & VIP PASS SYNCHRONISATION', () => {
     assert.equal(testRow[4], "'9321521258");
     assert.equal(testRow[6], "'9875588996");
     assert.equal(testRow[9], 'Accredited');
+  });
+});
+
+describe('6. HIGH CONCURRENCY (50+ SIMULTANEOUS USERS) & 100+ REGISTRATION STRESS', () => {
+  it('should accredit 60 simultaneous concurrent users via submitDelegation auto-retry without collisions or dropped requests', async () => {
+    const origFetch = globalThis.fetch;
+    const allocatedIds = new Set();
+    const recordedPhones = new Set();
+    const idemStore = new Map();
+    let inFlightLock = false;
+    let activeWorkers = 0;
+
+    // Mock Apps Script endpoint simulating 30-worker execution cap + FIFO waitLock queue + 429 burst overflow
+    const lockQueue = [];
+    let lockBusy = false;
+    const acquireSimulatedLock = () =>
+      new Promise((resolve) => {
+        if (!lockBusy) {
+          lockBusy = true;
+          return resolve();
+        }
+        lockQueue.push(resolve);
+      });
+    const releaseSimulatedLock = () => {
+      const next = lockQueue.shift();
+      if (next) next();
+      else lockBusy = false;
+    };
+
+    globalThis.fetch = async (_url, options) => {
+      activeWorkers += 1;
+      try {
+        if (activeWorkers > 30) {
+          return new Response('Too Many Concurrent Requests', { status: 429 });
+        }
+
+        const body = JSON.parse(options.body);
+        if (idemStore.has(body.idempotencyKey)) {
+          return new Response(JSON.stringify(idemStore.get(body.idempotencyKey)), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        }
+
+        await acquireSimulatedLock();
+        try {
+          await new Promise((r) => setTimeout(r, 2));
+          if (recordedPhones.has(body.clPhone) || recordedPhones.has(body.aclPhone)) {
+            return new Response(JSON.stringify({ status: 'duplicate', refId: 'METGALA-VIP-CL-199' }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' }
+            });
+          }
+
+          let chosen = null;
+          for (let n = 199; n <= 299; n++) {
+            if (!allocatedIds.has(n)) {
+              chosen = n;
+              break;
+            }
+          }
+          if (chosen === null) {
+            return new Response(JSON.stringify({ status: 'exhausted', message: 'Capacity reached' }), {
+              status: 200,
+              headers: { 'Content-Type': 'application/json' }
+            });
+          }
+
+          allocatedIds.add(chosen);
+          recordedPhones.add(body.clPhone);
+          recordedPhones.add(body.aclPhone);
+          const successObj = {
+            status: 'success',
+            refId: `METGALA-VIP-CL-${chosen}`,
+            timestamp: '10/12/2026 23:10:00 IST'
+          };
+          idemStore.set(body.idempotencyKey, successObj);
+          return new Response(JSON.stringify(successObj), {
+            status: 200,
+            headers: { 'Content-Type': 'application/json' }
+          });
+        } finally {
+          releaseSimulatedLock();
+        }
+      } finally {
+        activeWorkers -= 1;
+      }
+    };
+
+    try {
+      const concurrentUsers = 60;
+      const promises = [];
+      for (let i = 0; i < concurrentUsers; i++) {
+        const clBase = 9100000000 + i * 2;
+        const aclBase = clBase + 1;
+        promises.push(
+          submitDelegation({
+            college: `Concurrent Test College ${i + 1}`,
+            clName: `CL Leader ${i + 1}`,
+            clPhone: String(clBase),
+            aclName: `ACL Leader ${i + 1}`,
+            aclPhone: String(aclBase),
+            maxRetries: 6,
+            baseRetryDelayMs: 25,
+            maxJitterMs: 55
+          })
+        );
+      }
+
+      const results = await Promise.all(promises);
+      assert.equal(results.length, 60);
+      const uniqueRefs = new Set(results.map((r) => r.refId));
+      assert.equal(uniqueRefs.size, 60, 'All 60 concurrent users must receive 60 distinct VIP refIds');
+      for (const r of results) {
+        assert.equal(r.status, 'success');
+        assert.match(r.refId, /^METGALA-VIP-CL-(199|2\d\d)$/);
+      }
+    } finally {
+      globalThis.fetch = origFetch;
+    }
+  });
+
+  it('should cleanly process 101 full registrations and safely reject 102..105 without overflow or duplicate IDs', async () => {
+    const origFetch = globalThis.fetch;
+    const allocatedIds = new Set();
+    const recordedPhones = new Set();
+
+    globalThis.fetch = async (_url, options) => {
+      const body = JSON.parse(options.body);
+      if (recordedPhones.has(body.clPhone) || recordedPhones.has(body.aclPhone)) {
+        return new Response(JSON.stringify({ status: 'duplicate', refId: 'METGALA-VIP-CL-199' }), { status: 200 });
+      }
+      let chosen = null;
+      for (let n = 199; n <= 299; n++) {
+        if (!allocatedIds.has(n)) {
+          chosen = n;
+          break;
+        }
+      }
+      if (chosen === null) {
+        return new Response(JSON.stringify({ status: 'exhausted', message: 'All 101 VIP allocations granted.' }), { status: 200 });
+      }
+      allocatedIds.add(chosen);
+      recordedPhones.add(body.clPhone);
+      recordedPhones.add(body.aclPhone);
+      return new Response(JSON.stringify({ status: 'success', refId: `METGALA-VIP-CL-${chosen}` }), { status: 200 });
+    };
+
+    try {
+      const allResults = [];
+      for (let batchStart = 0; batchStart < 105; batchStart += 35) {
+        const batch = [];
+        for (let i = batchStart; i < Math.min(105, batchStart + 35); i++) {
+          batch.push(
+            submitDelegation({
+              college: `College Delegation ${i + 1}`,
+              clName: `CL ${i + 1}`,
+              clPhone: String(9200000000 + i * 2),
+              aclName: `ACL ${i + 1}`,
+              aclPhone: String(9200000000 + i * 2 + 1),
+              maxRetries: 4,
+              baseRetryDelayMs: 5,
+              maxJitterMs: 5
+            })
+          );
+        }
+        allResults.push(...(await Promise.all(batch)));
+      }
+
+      const successes = allResults.filter((r) => r.status === 'success');
+      const exhausted = allResults.filter((r) => r.status === 'exhausted');
+      assert.equal(successes.length, 101, 'Exactly 101 delegations [199..299] must succeed');
+      assert.equal(exhausted.length, 4, 'Requests 102..105 must cleanly return exhausted');
+      assert.equal(new Set(successes.map((s) => s.refId)).size, 101);
+    } finally {
+      globalThis.fetch = origFetch;
+    }
   });
 });

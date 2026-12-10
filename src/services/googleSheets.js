@@ -241,7 +241,11 @@ export async function submitDelegation(params) {
     clPhotoFile = null,
     aclPhotoFile = null,
     idempotencyKey = generateIdempotencyKey(),
-    institutionSecret = ''
+    institutionSecret = '',
+    onStatusUpdate = null,
+    maxRetries = 6,
+    baseRetryDelayMs = 700,
+    maxJitterMs = 1100
   } = params;
 
   // 1. Client-Side Input Sanitization & Strict Validation
@@ -312,56 +316,98 @@ export async function submitDelegation(params) {
     throw new Error('Registration backend is not configured. Please contact the Samanvay secretariat.');
   }
 
-  // 5. Exactly ONE Transmission with 45s AbortController Timeout
-  // Uses text/plain to avoid CORS preflight while allowing full response body readability after 302 redirect.
-  // NO dual-dispatch, NO secondary no-cors POST.
-  const controller = new AbortController();
-  const timeoutMs = 45000;
-  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+  // 5. Idempotent Single-Attempt Helper + Jittered Exponential Backoff for 50+ Simultaneous Users
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+  const computeBackoffMs = (attemptIdx) => {
+    const exp = Math.min(8500, baseRetryDelayMs * Math.pow(1.85, attemptIdx));
+    const jitter = maxJitterMs > 0 ? Math.floor(Math.random() * maxJitterMs) : 0;
+    return Math.round(exp + jitter);
+  };
 
-  let response;
-  try {
-    response = await fetch(scriptUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'text/plain;charset=utf-8'
-      },
-      body: JSON.stringify(payload),
-      redirect: 'follow',
-      signal: controller.signal
-    });
-  } catch (fetchErr) {
-    clearTimeout(timeoutId);
-    if (fetchErr.name === 'AbortError') {
-      const timeoutErr = new Error('Submission timed out while waiting for secretariat confirmation. Your entered information is preserved. Please click "Retry Accreditation Submission" to safely check or complete your registration.');
-      timeoutErr.isRetryable = true;
-      timeoutErr.idempotencyKey = idempotencyKey;
-      throw timeoutErr;
+  const dispatchOnce = async () => {
+    const controller = new AbortController();
+    const timeoutMs = 45000;
+    const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+    let response;
+    try {
+      response = await fetch(scriptUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=utf-8'
+        },
+        body: JSON.stringify(payload),
+        redirect: 'follow',
+        signal: controller.signal
+      });
+    } catch (fetchErr) {
+      clearTimeout(timeoutId);
+      if (fetchErr.name === 'AbortError') {
+        const timeoutErr = new Error('Submission timed out while waiting for secretariat confirmation. Your entered information is preserved. Please click "Retry Accreditation Submission" to safely check or complete your registration.');
+        timeoutErr.isRetryable = true;
+        timeoutErr.idempotencyKey = idempotencyKey;
+        throw timeoutErr;
+      }
+      const networkErr = new Error(`Network connection error: ${fetchErr.message || 'Unable to reach accreditation server.'}. Please verify your connection and click retry.`);
+      networkErr.isRetryable = true;
+      networkErr.idempotencyKey = idempotencyKey;
+      throw networkErr;
+    } finally {
+      clearTimeout(timeoutId);
     }
-    const networkErr = new Error(`Network connection error: ${fetchErr.message || 'Unable to reach accreditation server.'}. Please verify your connection and click retry.`);
-    networkErr.isRetryable = true;
-    networkErr.idempotencyKey = idempotencyKey;
-    throw networkErr;
-  } finally {
-    clearTimeout(timeoutId);
-  }
 
-  if (!response || !response.ok) {
-    const statusText = response ? ` (HTTP ${response.status})` : '';
-    const httpErr = new Error(`Accreditation server returned an unexpected error${statusText}. Please click retry.`);
-    httpErr.isRetryable = true;
-    httpErr.idempotencyKey = idempotencyKey;
-    throw httpErr;
-  }
+    if (!response || !response.ok) {
+      const status = response ? response.status : 0;
+      const statusText = response ? ` (HTTP ${status})` : '';
+      const httpErr = new Error(`Accreditation server returned an unexpected error${statusText}. Please click retry.`);
+      httpErr.isRetryable = !response || status === 429 || status >= 500 || status === 408;
+      httpErr.idempotencyKey = idempotencyKey;
+      throw httpErr;
+    }
 
-  let result;
-  try {
-    result = await response.json();
-  } catch (jsonErr) {
-    const parseErr = new Error('Received an unparseable response from the accreditation server. Please retry.');
-    parseErr.isRetryable = true;
-    parseErr.idempotencyKey = idempotencyKey;
-    throw parseErr;
+    let result;
+    try {
+      result = await response.json();
+    } catch (_) {
+      const parseErr = new Error('Received an unparseable response from the accreditation server. Please retry.');
+      parseErr.isRetryable = true;
+      parseErr.idempotencyKey = idempotencyKey;
+      throw parseErr;
+    }
+
+    return result;
+  };
+
+  let result = null;
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      result = await dispatchOnce();
+
+      if (result && result.status === 'busy') {
+        if (attempt < maxRetries) {
+          if (typeof onStatusUpdate === 'function') {
+            onStatusUpdate(`High traffic — confirming slot (${attempt + 2}/${maxRetries + 1})...`);
+          }
+          await sleep(computeBackoffMs(attempt));
+          continue;
+        }
+        const busyErr = new Error(result.message || 'Server is processing concurrent registrations. Please wait a few seconds and retry.');
+        busyErr.isRetryable = true;
+        busyErr.idempotencyKey = idempotencyKey;
+        throw busyErr;
+      }
+
+      break;
+    } catch (attemptErr) {
+      if (attemptErr && attemptErr.isRetryable && attempt < maxRetries) {
+        if (typeof onStatusUpdate === 'function') {
+          onStatusUpdate(`Reconnecting cleanly (${attempt + 2}/${maxRetries + 1})...`);
+        }
+        await sleep(computeBackoffMs(attempt));
+        continue;
+      }
+      throw attemptErr;
+    }
   }
 
   // 6. Handle Backend Statuses Accurately
@@ -379,13 +425,6 @@ export async function submitDelegation(params) {
       refId: '',
       message: result.message || 'All 101 VIP Credential allocations (199-299) have been granted. Conclave capacity reached.'
     };
-  }
-
-  if (result.status === 'busy') {
-    const busyErr = new Error(result.message || 'Server is processing concurrent registrations. Please wait a few seconds and retry.');
-    busyErr.isRetryable = true;
-    busyErr.idempotencyKey = idempotencyKey;
-    throw busyErr;
   }
 
   if (result.status === 'error') {
