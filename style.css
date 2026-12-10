@@ -2458,7 +2458,7 @@ body:hover .cursor-ring { opacity: 1; }
   min-height: 1.1rem;
 }
 
-/* Optional Label Tag */
+/* Optional & Required Label Tags */
 .label-optional {
   font-size: 0.75rem;
   font-weight: 500;
@@ -2466,6 +2466,15 @@ body:hover .cursor-ring { opacity: 1; }
   text-transform: none;
   margin-left: 0.35rem;
   letter-spacing: 0.02em;
+}
+
+.label-required {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #F4C467;
+  text-transform: uppercase;
+  margin-left: 0.4rem;
+  letter-spacing: 0.08em;
 }
 
 /* Luxury Couture ID Card File Upload Widget */
@@ -2500,6 +2509,17 @@ body:hover .cursor-ring { opacity: 1; }
 
 .couture-file-dropzone.has-file .file-icon {
   color: #25D366;
+}
+
+.couture-file-dropzone.has-error {
+  border-style: solid;
+  border-color: #FF7B89;
+  background: rgba(68, 12, 22, 0.72);
+  box-shadow: 0 0 14px rgba(255, 123, 137, 0.25);
+}
+
+.couture-file-dropzone.has-error .file-icon {
+  color: #FF7B89;
 }
 
 .couture-file-input {

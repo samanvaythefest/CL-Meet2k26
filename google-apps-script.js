@@ -15,9 +15,9 @@
  * [5] CL Contact               - 10-Digit Mobile (Stored with ' to preserve leading digits)
  * [6] ACL Name                 - Assistant Contingent Leader Full Name (Sanitized)
  * [7] ACL Contact              - 10-Digit Mobile (Stored with ' to preserve leading digits)
- * [8] CL ID Card Reference     - Google Drive URL or "N/A"
- * [9] ACL ID Card Reference    - Google Drive URL or "N/A"
- * [10] Submission Status       - "Accredited" (Emerald Green)
+ * [8] CL ID Card Reference     - Google Drive URL (Mandatory CL College ID)
+ * [9] ACL ID Card Reference    - Google Drive URL (Mandatory ACL College ID)
+ * [10] Submission Status       - "Accredited" (Emerald Green Pill, Lexend Typography)
  * 
  * ARCHITECTURAL INTEGRITY GUARANTEES:
  * 1. Backend-Authoritative IDs: The backend is the sole authority for assigning VIP
@@ -88,29 +88,182 @@ function getTargetSheet() {
   return activeSs.getSheetByName("Accreditations") || activeSs.getSheetByName("Sheet1") || activeSs.getSheets()[0];
 }
 
+// Simplified Luxury Spreadsheet Theme ("Lexend" Default Typography)
+var SHEET_THEME = {
+  FONT_FAMILY: "Lexend",
+  FONT_SIZE: 10,
+  HEADER_BG: "#1F181B",
+  HEADER_TEXT: "#F3DFB5",
+  HEADER_HEIGHT: 44,
+  ROW_HEIGHT: 34,
+  ROW_BG_EVEN: "#FFFFFF",
+  ROW_BG_ODD: "#F9F8F6",
+  TEXT_PRIMARY: "#1F2937",
+  ID_ACCENT_COLOR: "#5B1020",
+  STATUS_BG: "#ECFDF5",
+  STATUS_TEXT: "#047857",
+  BORDER_COLOR: "#E5E7EB",
+  COL_WIDTHS: [175, 175, 250, 175, 135, 175, 135, 200, 200, 130],
+  COL_ALIGNMENTS: ["center", "center", "left", "left", "center", "left", "center", "left", "left", "center"]
+};
+
+/**
+ * Adds a simple 1-click formatting menu when opening the Spreadsheet.
+ */
+function onOpen() {
+  try {
+    SpreadsheetApp.getUi()
+      .createMenu("✦ Samanvay 2027")
+      .addItem("Apply Clean Lexend Design", "formatExistingSheetWithLexend")
+      .addItem("Run Verification Test", "testAccreditationSubmission")
+      .addToUi();
+  } catch (_) {}
+}
+
+/**
+ * Applies clean header typography, column widths, freeze, and sheet-wide Lexend default.
+ */
+function styleHeaderRow(sheet) {
+  var headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
+  headerRange.setFontFamily(SHEET_THEME.FONT_FAMILY);
+  headerRange.setFontSize(SHEET_THEME.FONT_SIZE);
+  headerRange.setFontWeight("bold");
+  headerRange.setBackground(SHEET_THEME.HEADER_BG);
+  headerRange.setFontColor(SHEET_THEME.HEADER_TEXT);
+  headerRange.setHorizontalAlignment("center");
+  headerRange.setVerticalAlignment("middle");
+  headerRange.setWrapStrategy(SpreadsheetApp.WrapStrategy.WRAP);
+  sheet.setRowHeight(1, SHEET_THEME.HEADER_HEIGHT);
+  sheet.setFrozenRows(1);
+
+  for (var i = 0; i < SHEET_THEME.COL_WIDTHS.length; i++) {
+    sheet.setColumnWidth(i + 1, SHEET_THEME.COL_WIDTHS[i]);
+  }
+
+  // Set Lexend across the full grid so any future empty/manual rows default to Lexend
+  var maxRows = Math.max(sheet.getMaxRows(), 2);
+  sheet.getRange(1, 1, maxRows, HEADERS.length)
+    .setFontFamily(SHEET_THEME.FONT_FAMILY)
+    .setFontSize(SHEET_THEME.FONT_SIZE);
+}
+
+/**
+ * Applies simplified high-readability Lexend styling to a single data row.
+ */
+function styleDataRow(sheet, rowIndex) {
+  var rowRange = sheet.getRange(rowIndex, 1, 1, HEADERS.length);
+  var isOddDataRow = rowIndex % 2 === 1;
+  var bg = isOddDataRow ? SHEET_THEME.ROW_BG_ODD : SHEET_THEME.ROW_BG_EVEN;
+
+  rowRange.setFontFamily(SHEET_THEME.FONT_FAMILY);
+  rowRange.setFontSize(SHEET_THEME.FONT_SIZE);
+  rowRange.setFontWeight("normal");
+  rowRange.setFontColor(SHEET_THEME.TEXT_PRIMARY);
+  rowRange.setBackground(bg);
+  rowRange.setVerticalAlignment("middle");
+  rowRange.setHorizontalAlignments([SHEET_THEME.COL_ALIGNMENTS]);
+  rowRange.setWrapStrategies([[
+    SpreadsheetApp.WrapStrategy.CLIP,
+    SpreadsheetApp.WrapStrategy.CLIP,
+    SpreadsheetApp.WrapStrategy.WRAP,
+    SpreadsheetApp.WrapStrategy.WRAP,
+    SpreadsheetApp.WrapStrategy.CLIP,
+    SpreadsheetApp.WrapStrategy.WRAP,
+    SpreadsheetApp.WrapStrategy.CLIP,
+    SpreadsheetApp.WrapStrategy.CLIP,
+    SpreadsheetApp.WrapStrategy.CLIP,
+    SpreadsheetApp.WrapStrategy.CLIP
+  ]]);
+  rowRange.setBorder(true, true, true, true, true, true, SHEET_THEME.BORDER_COLOR, SpreadsheetApp.BorderStyle.SOLID);
+  sheet.setRowHeight(rowIndex, SHEET_THEME.ROW_HEIGHT);
+
+  var idCell = rowRange.getCell(1, 1);
+  idCell.setFontWeight("bold");
+  idCell.setFontColor(SHEET_THEME.ID_ACCENT_COLOR);
+
+  var statusCell = rowRange.getCell(1, 10);
+  statusCell.setFontWeight("bold");
+  statusCell.setBackground(SHEET_THEME.STATUS_BG);
+  statusCell.setFontColor(SHEET_THEME.STATUS_TEXT);
+}
+
+/**
+ * Simplifies and converts an existing sheet (all rows + columns) to the clean Lexend theme.
+ * Can be triggered manually from Apps Script or via the "✦ Samanvay 2027" Sheet menu.
+ */
+function applyCleanLexendSheetTheme(sheet) {
+  if (!sheet) sheet = getTargetSheet();
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(HEADERS);
+  } else {
+    sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
+  }
+  styleHeaderRow(sheet);
+
+  var lastRow = sheet.getLastRow();
+  if (lastRow > 1) {
+    var dataCount = lastRow - 1;
+    var dataRange = sheet.getRange(2, 1, dataCount, HEADERS.length);
+    var backgrounds = [];
+    var alignments = [];
+    var wraps = [];
+    for (var r = 0; r < dataCount; r++) {
+      var bg = (r % 2 === 0) ? SHEET_THEME.ROW_BG_EVEN : SHEET_THEME.ROW_BG_ODD;
+      backgrounds.push([bg, bg, bg, bg, bg, bg, bg, bg, bg, SHEET_THEME.STATUS_BG]);
+      alignments.push(SHEET_THEME.COL_ALIGNMENTS);
+      wraps.push([
+        SpreadsheetApp.WrapStrategy.CLIP,
+        SpreadsheetApp.WrapStrategy.CLIP,
+        SpreadsheetApp.WrapStrategy.WRAP,
+        SpreadsheetApp.WrapStrategy.WRAP,
+        SpreadsheetApp.WrapStrategy.CLIP,
+        SpreadsheetApp.WrapStrategy.WRAP,
+        SpreadsheetApp.WrapStrategy.CLIP,
+        SpreadsheetApp.WrapStrategy.CLIP,
+        SpreadsheetApp.WrapStrategy.CLIP,
+        SpreadsheetApp.WrapStrategy.CLIP
+      ]);
+      sheet.setRowHeight(r + 2, SHEET_THEME.ROW_HEIGHT);
+    }
+    dataRange.setFontFamily(SHEET_THEME.FONT_FAMILY);
+    dataRange.setFontSize(SHEET_THEME.FONT_SIZE);
+    dataRange.setFontWeight("normal");
+    dataRange.setFontColor(SHEET_THEME.TEXT_PRIMARY);
+    dataRange.setBackgrounds(backgrounds);
+    dataRange.setVerticalAlignment("middle");
+    dataRange.setHorizontalAlignments(alignments);
+    dataRange.setWrapStrategies(wraps);
+    dataRange.setBorder(true, true, true, true, true, true, SHEET_THEME.BORDER_COLOR, SpreadsheetApp.BorderStyle.SOLID);
+
+    var idCol = sheet.getRange(2, 1, dataCount, 1);
+    idCol.setFontWeight("bold");
+    idCol.setFontColor(SHEET_THEME.ID_ACCENT_COLOR);
+
+    var statusCol = sheet.getRange(2, 10, dataCount, 1);
+    statusCol.setFontWeight("bold");
+    statusCol.setFontColor(SHEET_THEME.STATUS_TEXT);
+  }
+
+  SpreadsheetApp.flush();
+}
+
+/**
+ * 1-Click Manual Function: Run inside Google Apps Script to simplify existing rows & switch default font to Lexend.
+ */
+function formatExistingSheetWithLexend() {
+  var sheet = getTargetSheet();
+  applyCleanLexendSheetTheme(sheet);
+  Logger.log("Applied Clean Lexend Design across " + sheet.getLastRow() + " rows.");
+}
+
 /**
  * Ensures the target sheet has headers, bold styling, frozen top row,
- * proper column widths, and luxury Met Gala styling.
+ * proper column widths, and simplified clean Lexend styling.
  */
 function initializeSheet(sheet) {
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(HEADERS);
-    
-    var headerRange = sheet.getRange(1, 1, 1, HEADERS.length);
-    headerRange.setFontWeight("bold");
-    headerRange.setBackground("#181014");
-    headerRange.setFontColor("#DFC38A");
-    headerRange.setFontFamily("Arial");
-    headerRange.setFontSize(10);
-    headerRange.setVerticalAlignment("middle");
-    sheet.setRowHeight(1, 38);
-    sheet.setFrozenRows(1);
-    
-    // Column Widths (px)
-    var widths = [180, 180, 260, 180, 140, 180, 140, 220, 220, 140];
-    for (var i = 0; i < widths.length; i++) {
-      sheet.setColumnWidth(i + 1, widths[i]);
-    }
+    styleHeaderRow(sheet);
   }
 }
 
@@ -510,48 +663,63 @@ function doPost(e) {
       });
     }
 
-    // 7. Process Optional ID Card Photos (Strict 5MB limit, outside the lock)
+    // 7. Process Mandatory ID Card Photos (Strict 5MB limit, outside the lock)
+    if (!data.clPhoto || !data.clPhoto.base64) {
+      cache.remove(rateKey);
+      return jsonResponse({
+        status: "error",
+        message: "Contingent Leader college ID card photo is required."
+      });
+    }
+    if (!data.aclPhoto || !data.aclPhoto.base64) {
+      cache.remove(rateKey);
+      return jsonResponse({
+        status: "error",
+        message: "Assistant Leader college ID card photo is required."
+      });
+    }
+
     var tempKey = idempotencyKey ? idempotencyKey.replace(/[^a-zA-Z0-9]/g, "") : String(Date.now());
-    var clPhotoRef = "N/A";
+    var clPhotoRef = "";
     var clFileObj = null;
     var clExt = "jpg";
 
-    if (data.clPhoto) {
-      var clUpload = savePhotoToDrive(data.clPhoto, "CL", tempKey, clName);
-      if (clUpload.fileId) uploadedFileIds.push(clUpload.fileId);
-      if (clUpload.fileObj) clFileObj = clUpload.fileObj;
-      clExt = clUpload.ext || "jpg";
-      clPhotoRef = clUpload.url;
+    var clUpload = savePhotoToDrive(data.clPhoto, "CL", tempKey, clName);
+    if (clUpload.fileId) uploadedFileIds.push(clUpload.fileId);
+    if (clUpload.fileObj) clFileObj = clUpload.fileObj;
+    clExt = clUpload.ext || "jpg";
+    clPhotoRef = clUpload.url;
 
-      if (!clUpload.success && clUpload.error && clUpload.error.indexOf("limit") !== -1) {
-        cleanupDriveFiles(uploadedFileIds);
-        cache.remove(rateKey);
-        return jsonResponse({
-          status: "error",
-          message: "Contingent Leader ID photo exceeds the 5MB size limit. Please upload a smaller photo."
-        });
-      }
+    if (!clUpload.success) {
+      cleanupDriveFiles(uploadedFileIds);
+      cache.remove(rateKey);
+      return jsonResponse({
+        status: "error",
+        message: (clUpload.error && clUpload.error.indexOf("limit") !== -1)
+          ? "Contingent Leader ID photo exceeds the 5MB size limit. Please upload a smaller photo."
+          : "Contingent Leader college ID card photo could not be processed (" + (clUpload.error || "invalid image") + ")."
+      });
     }
 
-    var aclPhotoRef = "N/A";
+    var aclPhotoRef = "";
     var aclFileObj = null;
     var aclExt = "jpg";
 
-    if (data.aclPhoto) {
-      var aclUpload = savePhotoToDrive(data.aclPhoto, "ACL", tempKey, aclName);
-      if (aclUpload.fileId) uploadedFileIds.push(aclUpload.fileId);
-      if (aclUpload.fileObj) aclFileObj = aclUpload.fileObj;
-      aclExt = aclUpload.ext || "jpg";
-      aclPhotoRef = aclUpload.url;
+    var aclUpload = savePhotoToDrive(data.aclPhoto, "ACL", tempKey, aclName);
+    if (aclUpload.fileId) uploadedFileIds.push(aclUpload.fileId);
+    if (aclUpload.fileObj) aclFileObj = aclUpload.fileObj;
+    aclExt = aclUpload.ext || "jpg";
+    aclPhotoRef = aclUpload.url;
 
-      if (!aclUpload.success && aclUpload.error && aclUpload.error.indexOf("limit") !== -1) {
-        cleanupDriveFiles(uploadedFileIds);
-        cache.remove(rateKey);
-        return jsonResponse({
-          status: "error",
-          message: "Assistant Leader ID photo exceeds the 5MB size limit. Please upload a smaller photo."
-        });
-      }
+    if (!aclUpload.success) {
+      cleanupDriveFiles(uploadedFileIds);
+      cache.remove(rateKey);
+      return jsonResponse({
+        status: "error",
+        message: (aclUpload.error && aclUpload.error.indexOf("limit") !== -1)
+          ? "Assistant Leader ID photo exceeds the 5MB size limit. Please upload a smaller photo."
+          : "Assistant Leader college ID card photo could not be processed (" + (aclUpload.error || "invalid image") + ")."
+      });
     }
 
     // 8. Atomic Critical Section (ScriptLock): Duplicate Check, ID Allocation, and Write Verification
@@ -672,13 +840,7 @@ function doPost(e) {
         aclPhotoRef,
         "Accredited"
       ]]);
-      rowRange.setHorizontalAlignments([[
-        "center", "center", "left", "left", "center", "left", "center", "left", "left", "center"
-      ]]);
-
-      var statusCell = rowRange.getCell(1, 10);
-      statusCell.setFontWeight("bold");
-      statusCell.setFontColor("#25855A"); // Emerald green status text
+      styleDataRow(sheet, targetRow);
 
       // Flush write to guarantee sheet commit before releasing ScriptLock
       SpreadsheetApp.flush();
@@ -806,6 +968,7 @@ function doGet(e) {
  * Run inside Google Apps Script editor to authorize sheet & drive access.
  */
 function testAccreditationSubmission() {
+  var tinyPngBase64 = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==";
   var testPayload = {
     postData: {
       contents: JSON.stringify({
@@ -815,8 +978,8 @@ function testAccreditationSubmission() {
         clPhone: "9876543210",
         aclName: "Test Assistant Leader",
         aclPhone: "9876543211",
-        clPhoto: null,
-        aclPhoto: null,
+        clPhoto: { base64: tinyPngBase64, mimeType: "image/png", fileName: "test_cl_id.png" },
+        aclPhoto: { base64: tinyPngBase64, mimeType: "image/png", fileName: "test_acl_id.png" },
         institution_secret: ""
       })
     }

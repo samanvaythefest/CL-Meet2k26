@@ -532,6 +532,37 @@ describe('5. REGISTRATION STATE MACHINE & VIP PASS SYNCHRONISATION', () => {
 });
 
 describe('6. HIGH CONCURRENCY (50+ SIMULTANEOUS USERS) & 100+ REGISTRATION STRESS', () => {
+  const samplePhotoPayload = {
+    base64: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==',
+    mimeType: 'image/png',
+    fileName: 'college_id.png'
+  };
+
+  it('should enforce compulsory CL and ACL college ID photos before network submission', async () => {
+    await assert.rejects(
+      () => submitDelegation({
+        college: 'Thakur Specialized Degree College',
+        clName: 'Aarav Sharma',
+        clPhone: '9876543210',
+        aclName: 'Rhea Sen',
+        aclPhone: '9123456789'
+      }),
+      /Contingent Leader college ID card photo is required/i
+    );
+
+    await assert.rejects(
+      () => submitDelegation({
+        college: 'Thakur Specialized Degree College',
+        clName: 'Aarav Sharma',
+        clPhone: '9876543210',
+        aclName: 'Rhea Sen',
+        aclPhone: '9123456789',
+        clPhoto: samplePhotoPayload
+      }),
+      /Assistant Leader college ID card photo is required/i
+    );
+  });
+
   it('should accredit 60 simultaneous concurrent users via submitDelegation auto-retry without collisions or dropped requests', async () => {
     const origFetch = globalThis.fetch;
     const allocatedIds = new Set();
@@ -630,6 +661,8 @@ describe('6. HIGH CONCURRENCY (50+ SIMULTANEOUS USERS) & 100+ REGISTRATION STRES
             clPhone: String(clBase),
             aclName: `ACL Leader ${i + 1}`,
             aclPhone: String(aclBase),
+            clPhoto: samplePhotoPayload,
+            aclPhoto: samplePhotoPayload,
             maxRetries: 6,
             baseRetryDelayMs: 25,
             maxJitterMs: 55
@@ -688,6 +721,8 @@ describe('6. HIGH CONCURRENCY (50+ SIMULTANEOUS USERS) & 100+ REGISTRATION STRES
               clPhone: String(9200000000 + i * 2),
               aclName: `ACL ${i + 1}`,
               aclPhone: String(9200000000 + i * 2 + 1),
+              clPhoto: samplePhotoPayload,
+              aclPhoto: samplePhotoPayload,
               maxRetries: 4,
               baseRetryDelayMs: 5,
               maxJitterMs: 5

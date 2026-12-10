@@ -225,8 +225,10 @@ export function generateIdempotencyKey() {
  * @param {string} params.clPhone - CL 10-digit mobile number
  * @param {string} params.aclName - Assistant Contingent Leader full name
  * @param {string} params.aclPhone - ACL 10-digit mobile number
- * @param {File|null} [params.clPhotoFile] - Optional CL ID photo file
- * @param {File|null} [params.aclPhotoFile] - Optional ACL ID photo file
+ * @param {File} params.clPhotoFile - Required CL ID photo file (or provide pre-encoded params.clPhoto in non-browser tests)
+ * @param {File} params.aclPhotoFile - Required ACL ID photo file (or provide pre-encoded params.aclPhoto in non-browser tests)
+ * @param {Object|null} [params.clPhoto] - Optional pre-encoded CL ID photo payload ({ base64, mimeType, fileName })
+ * @param {Object|null} [params.aclPhoto] - Optional pre-encoded ACL ID photo payload ({ base64, mimeType, fileName })
  * @param {string} [params.idempotencyKey] - Unique idempotency key (persisted across retries)
  * @param {string} [params.institutionSecret] - Honeypot anti-spam value
  * @returns {Promise<{ status: 'success' | 'duplicate' | 'exhausted' | 'busy' | 'error', refId: string, message: string, timestamp?: string, college?: string, clName?: string, clPhone?: string, aclName?: string, aclPhone?: string }>}
@@ -240,6 +242,8 @@ export async function submitDelegation(params) {
     aclPhone,
     clPhotoFile = null,
     aclPhotoFile = null,
+    clPhoto: preEncodedClPhoto = null,
+    aclPhoto: preEncodedAclPhoto = null,
     idempotencyKey = generateIdempotencyKey(),
     institutionSecret = '',
     onStatusUpdate = null,
@@ -274,7 +278,7 @@ export async function submitDelegation(params) {
     throw new Error('Contingent Leader and Assistant Leader contact numbers must be distinct.');
   }
 
-  // 2. Process Optional ID Card Photos (Strict 5MB enforcement)
+  // 2. Process Mandatory ID Card Photos (Strict 5MB enforcement)
   let clPhoto = null;
   let aclPhoto = null;
 
@@ -284,6 +288,10 @@ export async function submitDelegation(params) {
     } catch (photoErr) {
       throw new Error(`Contingent Leader ID photo error: ${photoErr.message}`);
     }
+  } else if (preEncodedClPhoto && preEncodedClPhoto.base64) {
+    clPhoto = preEncodedClPhoto;
+  } else {
+    throw new Error('Contingent Leader college ID card photo is required.');
   }
 
   if (aclPhotoFile) {
@@ -292,6 +300,10 @@ export async function submitDelegation(params) {
     } catch (photoErr) {
       throw new Error(`Assistant Leader ID photo error: ${photoErr.message}`);
     }
+  } else if (preEncodedAclPhoto && preEncodedAclPhoto.base64) {
+    aclPhoto = preEncodedAclPhoto;
+  } else {
+    throw new Error('Assistant Leader college ID card photo is required.');
   }
 
   // 3. Prepare Payload (Strictly authoritative: NO client-generated refId)

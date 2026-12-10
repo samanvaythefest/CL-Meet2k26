@@ -998,21 +998,30 @@ document.addEventListener('DOMContentLoaded', () => {
     const errSpan = document.getElementById(`err-${fieldId}`);
     const input = document.getElementById(fieldId);
     if (errSpan) errSpan.textContent = msg;
-    if (input) input.classList.add('input-error');
+    if (input) {
+      input.classList.add('input-error');
+      const dropzone = input.closest('.couture-file-dropzone');
+      if (dropzone) dropzone.classList.add('has-error');
+    }
   }
 
   function clearError(fieldId) {
     const errSpan = document.getElementById(`err-${fieldId}`);
     const input = document.getElementById(fieldId);
     if (errSpan) errSpan.textContent = '';
-    if (input) input.classList.remove('input-error');
+    if (input) {
+      input.classList.remove('input-error');
+      const dropzone = input.closest('.couture-file-dropzone');
+      if (dropzone) dropzone.classList.remove('has-error');
+    }
   }
 
   function focusInvalidField(fieldId) {
     const input = document.getElementById(fieldId);
     if (input) {
+      const target = input.closest('.couture-file-dropzone') || input;
       input.focus({ preventScroll: true });
-      input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      target.scrollIntoView({ behavior: 'smooth', block: 'center' });
     }
   }
 
@@ -1228,6 +1237,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
         if (content) content.style.display = 'none';
         if (previewStrip) previewStrip.style.display = 'flex';
+        dropzone.classList.remove('has-error');
         dropzone.classList.add('has-file');
       } else {
         if (content) content.style.display = 'flex';
@@ -1312,6 +1322,14 @@ document.addEventListener('DOMContentLoaded', () => {
         clearError('cl_phone');
       }
 
+      const clPhoto = clPhotoInput && clPhotoInput.files && clPhotoInput.files[0];
+      if (!clPhoto) {
+        setError('cl_photo', 'Please upload Contingent Leader’s college ID card photo.');
+        firstInvalid = firstInvalid || 'cl_photo';
+      } else {
+        clearError('cl_photo');
+      }
+
       if (!firstInvalid) {
         showStep(3);
         if (aclNameInput) aclNameInput.focus();
@@ -1348,6 +1366,14 @@ document.addEventListener('DOMContentLoaded', () => {
         firstInvalid = firstInvalid || 'acl_phone';
       } else {
         clearError('acl_phone');
+      }
+
+      const aclPhoto = aclPhotoInput && aclPhotoInput.files && aclPhotoInput.files[0];
+      if (!aclPhoto) {
+        setError('acl_photo', 'Please upload Assistant Leader’s college ID card photo.');
+        firstInvalid = firstInvalid || 'acl_photo';
+      } else {
+        clearError('acl_photo');
       }
 
       if (!firstInvalid) {
@@ -1644,8 +1670,26 @@ document.addEventListener('DOMContentLoaded', () => {
         setError('acl_phone', 'Contingent Leader and Assistant Leader numbers must be distinct.');
         valid = false;
       }
+      if (!clPhotoFile) {
+        setError('cl_photo', 'Please upload Contingent Leader’s college ID card photo.');
+        valid = false;
+      }
+      if (!aclPhotoFile) {
+        setError('acl_photo', 'Please upload Assistant Leader’s college ID card photo.');
+        valid = false;
+      }
 
       if (!valid) {
+        if (!college || college.length < 3) {
+          showStep(1);
+          focusInvalidField('college_name');
+        } else if (!clName || clName.length < 2 || !cleanClPhone || !/^[6-9]\d{9}$/.test(cleanClPhone) || !clPhotoFile) {
+          showStep(2);
+          focusInvalidField(!clName || clName.length < 2 ? 'cl_name' : (!cleanClPhone || !/^[6-9]\d{9}$/.test(cleanClPhone) ? 'cl_phone' : 'cl_photo'));
+        } else {
+          showStep(3);
+          focusInvalidField(!aclName || aclName.length < 2 ? 'acl_name' : (!cleanAclPhone || !/^[6-9]\d{9}$/.test(cleanAclPhone) || cleanClPhone === cleanAclPhone ? 'acl_phone' : 'acl_photo'));
+        }
         currentRegistrationState = RegistrationState.IDLE;
         return;
       }
