@@ -1548,6 +1548,22 @@ document.addEventListener('DOMContentLoaded', () => {
     if (ticketAclPhoneDisplay) ticketAclPhoneDisplay.textContent = data.aclPhone ? `+91 ${data.aclPhone}` : '';
   };
 
+  // Unified Smooth 3D Flip & Viewport Alignment Choreography
+  const triggerCardFlipReveal = (shouldScroll = true) => {
+    if (!rsvpFlipper) return;
+    requestAnimationFrame(() => {
+      rsvpFlipper.classList.add('flipped');
+      if (shouldScroll) {
+        const rsvpSection = document.getElementById('rsvp-section');
+        if (rsvpSection) {
+          setTimeout(() => {
+            rsvpSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 140);
+        }
+      }
+    });
+  };
+
   // Restores confirmed delegation strictly from sessionStorage if verified
   const restoreStoredRegistration = () => {
     try {
@@ -1559,7 +1575,7 @@ document.addEventListener('DOMContentLoaded', () => {
           currentRegistrationState = RegistrationState.CONFIRMED;
           renderTicket(parsed);
           enableTicketActions(true);
-          if (rsvpFlipper) rsvpFlipper.classList.add('flipped');
+          triggerCardFlipReveal(false);
         }
       }
     } catch (_) {}
@@ -1746,12 +1762,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
                 renderTicket(confirmedRegistration);
                 enableTicketActions(true);
-
-                if (rsvpFlipper) {
-                  rsvpFlipper.classList.add('flipped');
-                  const rsvpSection = document.getElementById('rsvp-section');
-                  if (rsvpSection) rsvpSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                }
+                triggerCardFlipReveal(true);
               });
             }
           }
@@ -1794,14 +1805,8 @@ document.addEventListener('DOMContentLoaded', () => {
           if (btnTextEl) btnTextEl.textContent = 'Accreditation Confirmed ✓';
         }
 
-        // Flip 3D Card
-        if (rsvpFlipper) {
-          rsvpFlipper.classList.add('flipped');
-          const rsvpSection = document.getElementById('rsvp-section');
-          if (rsvpSection) {
-            rsvpSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          }
-        }
+        // Smooth Flip 3D Card Reveal
+        triggerCardFlipReveal(true);
 
         // Confetti & Hero Paparazzi Barrage
         if (typeof confetti === 'function') {
@@ -2005,9 +2010,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
     await ensureCoutureFontsLoaded();
 
-    // Exact 1.414:1 (A-Series Landscape) High-Resolution Export Canvas
+    // Exact 1.54:1 Compact Golden Card-Pass High-Resolution Export Canvas
     const W = 1600;
-    const H = 1132;
+    const H = 1040;
     const offscreen = document.createElement('canvas');
     offscreen.width = W;
     offscreen.height = H;
@@ -2088,44 +2093,46 @@ document.addEventListener('DOMContentLoaded', () => {
       return startY + Math.round(lineStep * 0.65);
     };
 
-    // 1. Warm Champagne Ivory Parchment Background (Matching Reference Card)
-    const bgGrad = octx.createRadialGradient(W * 0.48, H * 0.45, 60, W / 2, H / 2, 1040);
-    bgGrad.addColorStop(0, '#FBF6EE');
-    bgGrad.addColorStop(0.58, '#F3E8D8');
-    bgGrad.addColorStop(1, '#E5D3BA');
+    // 1. 24K Vibrant Burnished Metallic Gold Surface
+    const bgGrad = octx.createRadialGradient(W * 0.48, H * 0.40, 60, W / 2, H / 2, 1020);
+    bgGrad.addColorStop(0, '#FCE282');
+    bgGrad.addColorStop(0.36, '#EAB83E');
+    bgGrad.addColorStop(0.68, '#CE9422');
+    bgGrad.addColorStop(1, '#98650F');
     octx.fillStyle = bgGrad;
     octx.fillRect(0, 0, W, H);
 
-    // Translucent Botanical Rose Wash & Delicate Gold Contour Curves (Left Parchment)
+    const sheenGrad = octx.createLinearGradient(0, 0, W, H);
+    sheenGrad.addColorStop(0, 'rgba(255, 240, 168, 0.42)');
+    sheenGrad.addColorStop(0.22, 'rgba(168, 114, 18, 0.16)');
+    sheenGrad.addColorStop(0.42, 'rgba(255, 236, 150, 0.58)');
+    sheenGrad.addColorStop(0.60, 'rgba(188, 128, 24, 0.24)');
+    sheenGrad.addColorStop(0.78, 'rgba(255, 232, 138, 0.48)');
+    sheenGrad.addColorStop(1, 'rgba(132, 82, 10, 0.28)');
+    octx.fillStyle = sheenGrad;
+    octx.fillRect(0, 0, W, H);
+
+    // Subtle Metallic Brushed Foil Micro-Grain
     octx.save();
-    const floralGrad = octx.createRadialGradient(210, 340, 20, 210, 340, 250);
-    floralGrad.addColorStop(0, 'rgba(218, 195, 165, 0.34)');
-    floralGrad.addColorStop(1, 'rgba(218, 195, 165, 0.04)');
-    octx.fillStyle = floralGrad;
-    octx.strokeStyle = 'rgba(184, 141, 78, 0.24)';
-    octx.lineWidth = 1.4;
-    octx.beginPath();
-    octx.moveTo(135, 210);
-    octx.bezierCurveTo(255, 165, 365, 235, 355, 360);
-    octx.bezierCurveTo(340, 465, 235, 515, 160, 445);
-    octx.bezierCurveTo(235, 390, 250, 285, 135, 210);
-    octx.fill();
-    octx.stroke();
+    octx.strokeStyle = 'rgba(122, 76, 12, 0.06)';
+    octx.lineWidth = 1;
+    for (let gx = 4; gx < W; gx += 6) {
+      octx.beginPath();
+      octx.moveTo(gx, 0);
+      octx.lineTo(gx, H);
+      octx.stroke();
+    }
+    octx.restore();
 
-    octx.beginPath();
-    octx.moveTo(165, 305);
-    octx.bezierCurveTo(285, 280, 385, 365, 340, 490);
-    octx.bezierCurveTo(305, 575, 195, 590, 135, 505);
-    octx.bezierCurveTo(195, 455, 225, 370, 165, 305);
-    octx.fill();
-    octx.stroke();
-
-    octx.strokeStyle = 'rgba(184, 141, 78, 0.38)';
+    // Subtle Lower Art-Deco Geometric Contour Hairlines (Left Edge)
+    octx.save();
+    octx.strokeStyle = 'rgba(104, 62, 6, 0.24)';
     octx.lineWidth = 1.6;
+    octx.lineCap = 'round';
     [
-      [20, 725, 165, 775, 265, 915, 235, 1082],
-      [14, 780, 142, 822, 232, 952, 196, 1096],
-      [8, 838, 118, 875, 192, 988, 158, 1106]
+      [14, 708, 76, 756, 134, 852, 122, 988],
+      [8, 756, 64, 798, 114, 886, 102, 1002],
+      [4, 804, 52, 842, 94, 920, 82, 1016]
     ].forEach(([x0, y0, cx1, cy1, cx2, cy2, x1, y1]) => {
       octx.beginPath();
       octx.moveTo(x0, y0);
@@ -2136,30 +2143,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Subtle Engraved Royal Guilloché Crest Watermark Behind Centerpiece
     octx.save();
-    octx.globalAlpha = 0.08;
-    octx.strokeStyle = '#8A6124';
+    octx.globalAlpha = 0.11;
+    octx.strokeStyle = '#5C3806';
     const wmX = W * 0.49;
-    const wmY = H * 0.44;
+    const wmY = H * 0.43;
     octx.lineWidth = 2;
     octx.setLineDash([7, 9]);
     octx.beginPath();
-    octx.arc(wmX, wmY, 240, 0, Math.PI * 2);
+    octx.arc(wmX, wmY, 225, 0, Math.PI * 2);
     octx.stroke();
     octx.setLineDash([]);
     octx.lineWidth = 1.4;
     octx.beginPath();
-    octx.arc(wmX, wmY, 204, 0, Math.PI * 2);
+    octx.arc(wmX, wmY, 190, 0, Math.PI * 2);
     octx.stroke();
     octx.setLineDash([3, 6]);
     octx.beginPath();
-    octx.arc(wmX, wmY, 168, 0, Math.PI * 2);
+    octx.arc(wmX, wmY, 156, 0, Math.PI * 2);
     octx.stroke();
     octx.setLineDash([]);
     [
-      [wmX, wmY - 245, wmX + 18, wmY - 190, wmX, wmY - 170, wmX - 18, wmY - 190],
-      [wmX, wmY + 245, wmX + 18, wmY + 190, wmX, wmY + 170, wmX - 18, wmY + 190],
-      [wmX - 245, wmY, wmX - 190, wmY - 18, wmX - 170, wmY, wmX - 190, wmY + 18],
-      [wmX + 245, wmY, wmX + 190, wmY - 18, wmX + 170, wmY, wmX + 190, wmY + 18]
+      [wmX, wmY - 230, wmX + 18, wmY - 178, wmX, wmY - 158, wmX - 18, wmY - 178],
+      [wmX, wmY + 230, wmX + 18, wmY + 178, wmX, wmY + 158, wmX - 18, wmY + 178],
+      [wmX - 230, wmY, wmX - 178, wmY - 18, wmX - 158, wmY, wmX - 178, wmY + 18],
+      [wmX + 230, wmY, wmX + 178, wmY - 18, wmX + 158, wmY, wmX + 178, wmY + 18]
     ].forEach(([x0, y0, x1, y1, x2, y2, x3, y3]) => {
       octx.beginPath();
       octx.moveTo(x0, y0);
@@ -2184,9 +2191,9 @@ document.addEventListener('DOMContentLoaded', () => {
     octx.beginPath();
     octx.moveTo(0, 0);
     octx.lineTo(154, 0);
-    octx.bezierCurveTo(108, 95, 48, 210, 62, 360);
-    octx.bezierCurveTo(76, 510, 134, 650, 86, 835);
-    octx.bezierCurveTo(54, 950, 22, 1045, 0, H);
+    octx.bezierCurveTo(108, 88, 48, 195, 62, 330);
+    octx.bezierCurveTo(76, 470, 134, 598, 86, 768);
+    octx.bezierCurveTo(54, 874, 22, 960, 0, H);
     octx.closePath();
     octx.fillStyle = leftVelvetGrad;
     octx.fill();
@@ -2196,9 +2203,9 @@ document.addEventListener('DOMContentLoaded', () => {
     octx.beginPath();
     octx.moveTo(0, 0);
     octx.lineTo(96, 0);
-    octx.bezierCurveTo(64, 115, 20, 245, 36, 405);
-    octx.bezierCurveTo(50, 560, 94, 695, 48, 885);
-    octx.bezierCurveTo(30, 965, 12, 1050, 0, H);
+    octx.bezierCurveTo(64, 106, 20, 225, 36, 372);
+    octx.bezierCurveTo(50, 515, 94, 638, 48, 814);
+    octx.bezierCurveTo(30, 888, 12, 965, 0, H);
     octx.closePath();
     octx.fillStyle = 'rgba(18, 2, 6, 0.44)';
     octx.fill();
@@ -2212,22 +2219,22 @@ document.addEventListener('DOMContentLoaded', () => {
     octx.lineWidth = 3.5;
     octx.beginPath();
     octx.moveTo(154, 0);
-    octx.bezierCurveTo(108, 95, 48, 210, 62, 360);
-    octx.bezierCurveTo(76, 510, 134, 650, 86, 835);
-    octx.bezierCurveTo(54, 950, 22, 1045, 0, H);
+    octx.bezierCurveTo(108, 88, 48, 195, 62, 330);
+    octx.bezierCurveTo(76, 470, 134, 598, 86, 768);
+    octx.bezierCurveTo(54, 874, 22, 960, 0, H);
     octx.stroke();
 
     // 3. Bottom-Right Burgundy Velvet Corner Drape
     octx.save();
     octx.shadowColor = 'rgba(45, 5, 12, 0.35)';
     octx.shadowBlur = 18;
-    const rightCornerGrad = octx.createLinearGradient(1260, H, W, 720);
+    const rightCornerGrad = octx.createLinearGradient(1260, H, W, 670);
     rightCornerGrad.addColorStop(0, '#2A030B');
     rightCornerGrad.addColorStop(0.55, '#690F1F');
     rightCornerGrad.addColorStop(1, '#3A050F');
     octx.beginPath();
-    octx.moveTo(W, 730);
-    octx.bezierCurveTo(1520, 855, 1410, 985, 1240, H);
+    octx.moveTo(W, 674);
+    octx.bezierCurveTo(1520, 790, 1410, 910, 1245, H);
     octx.lineTo(W, H);
     octx.closePath();
     octx.fillStyle = rightCornerGrad;
@@ -2238,17 +2245,17 @@ document.addEventListener('DOMContentLoaded', () => {
     octx.restore();
 
     // 4. Double Antique Gold Hairline Frames & Ornate Corner Flourishes
-    octx.strokeStyle = 'rgba(176, 134, 72, 0.72)';
+    octx.strokeStyle = 'rgba(92, 54, 6, 0.72)';
     octx.lineWidth = 2;
     octx.strokeRect(20, 20, W - 40, H - 40);
 
-    octx.strokeStyle = 'rgba(176, 134, 72, 0.36)';
+    octx.strokeStyle = 'rgba(92, 54, 6, 0.36)';
     octx.lineWidth = 1;
     octx.strokeRect(30, 30, W - 60, H - 60);
 
-    octx.strokeStyle = '#B48444';
+    octx.strokeStyle = '#6E3F04';
     octx.lineWidth = 3;
-    const fLen = 30;
+    const fLen = 28;
     [
       [30, 30, 1, 1],
       [W - 30, 30, -1, 1],
@@ -2264,7 +2271,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // 5. Right Vertical Burgundy Satin Ribbon ("VIP PASS") + 3D Wax Seal "S"
     const ribX = W - 154;
     const ribW = 94;
-    const ribH = 740;
+    const ribH = 682;
     octx.save();
     octx.shadowColor = 'rgba(30, 3, 8, 0.34)';
     octx.shadowBlur = 16;
@@ -2278,7 +2285,7 @@ document.addEventListener('DOMContentLoaded', () => {
     octx.fillRect(ribX, 0, ribW, ribH);
     octx.restore();
 
-    octx.strokeStyle = '#D9B06A';
+    octx.strokeStyle = '#F2C95D';
     octx.lineWidth = 2.5;
     octx.beginPath();
     octx.moveTo(ribX, 0);
@@ -2354,7 +2361,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Bottom-Right Metallic Gold Security Barcode
     const bcBars = [3, 5, 2, 6, 3, 2, 5, 4, 2, 6, 3, 2, 5, 3, 6, 2, 4, 3, 5, 2, 4, 6, 2, 3];
     const bcStartX = W - 210;
-    const bcY = H - 62;
+    const bcY = H - 58;
     octx.fillStyle = 'rgba(24, 3, 7, 0.45)';
     octx.fillRect(bcStartX - 8, bcY - 6, 174, 40);
     let bx = bcStartX;
@@ -2369,11 +2376,37 @@ document.addEventListener('DOMContentLoaded', () => {
       bx += bw + 3;
     });
 
-    // 6. Top Institutional Header (3 Existing Untouched Logos Optimally Sized)
+    // 6. Top Institutional Header: Feathered Blended Gold-Silk Halo (Untouched Existing Logos)
     const contentLeft = 176;
     const contentRight = W - 186;
     const contentWidth = contentRight - contentLeft; // 1238px
     const contentCenterX = contentLeft + contentWidth / 2;
+
+    const bandY = 44;
+    const bandH = 104;
+    octx.save();
+    const bandGrad = octx.createLinearGradient(contentLeft - 16, 0, contentRight + 16, 0);
+    bandGrad.addColorStop(0, 'rgba(255, 248, 212, 0.06)');
+    bandGrad.addColorStop(0.18, 'rgba(255, 249, 224, 0.56)');
+    bandGrad.addColorStop(0.5, 'rgba(255, 250, 232, 0.64)');
+    bandGrad.addColorStop(0.82, 'rgba(255, 249, 224, 0.56)');
+    bandGrad.addColorStop(1, 'rgba(255, 248, 212, 0.06)');
+    octx.fillStyle = bandGrad;
+    octx.fillRect(contentLeft - 16, bandY, contentWidth + 32, bandH);
+
+    // Subtle fading bottom hairline beneath header logos
+    const hRuleGrad = octx.createLinearGradient(contentLeft, 0, contentRight, 0);
+    hRuleGrad.addColorStop(0, 'rgba(92, 54, 6, 0)');
+    hRuleGrad.addColorStop(0.2, 'rgba(92, 54, 6, 0.45)');
+    hRuleGrad.addColorStop(0.8, 'rgba(92, 54, 6, 0.45)');
+    hRuleGrad.addColorStop(1, 'rgba(92, 54, 6, 0)');
+    octx.strokeStyle = hRuleGrad;
+    octx.lineWidth = 1.4;
+    octx.beginPath();
+    octx.moveTo(contentLeft, bandY + bandH);
+    octx.lineTo(contentRight, bandY + bandH);
+    octx.stroke();
+    octx.restore();
 
     const [samanvayRes, tshseRes, tspdcRes] = await Promise.all([
       loadUntaintedCanvasImage(samanvayCrestUrl, '.t-logo-samanvay'),
@@ -2382,12 +2415,12 @@ document.addEventListener('DOMContentLoaded', () => {
     ]);
 
     try {
-      const slotY = 104;
-      // Slot 1: Official Samanvay Emblem (Enlarged) + SAMANVAY / THE MET GALA Lockup
+      const slotY = bandY + bandH / 2;
+      // Slot 1: Official Samanvay Emblem + SAMANVAY / THE MET GALA Lockup
       if (samanvayRes.img) {
         const cx = contentLeft + 46;
         const cy = slotY;
-        const r = 45;
+        const r = 39;
         octx.save();
         octx.beginPath();
         octx.arc(cx, cy, r, 0, Math.PI * 2);
@@ -2410,20 +2443,20 @@ document.addEventListener('DOMContentLoaded', () => {
 
         octx.textAlign = 'left';
         octx.fillStyle = '#2B171A';
-        octx.font = '700 22px "Libre Baskerville", Georgia, serif';
+        octx.font = '700 21px "Libre Baskerville", Georgia, serif';
         octx.fillText('SAMANVAY', cx + r + 14, cy - 2);
         octx.fillStyle = '#6B5338';
-        octx.font = '600 11.5px "Montserrat", sans-serif';
-        octx.fillText('T H E   M E T   G A L A', cx + r + 14, cy + 17);
+        octx.font = '600 11px "Montserrat", sans-serif';
+        octx.fillText('T H E   M E T   G A L A', cx + r + 14, cy + 16);
       }
 
       // Vertical Divider 1
-      const div1X = contentLeft + 344;
-      octx.strokeStyle = 'rgba(112, 82, 42, 0.42)';
+      const div1X = contentLeft + 340;
+      octx.strokeStyle = 'rgba(138, 96, 36, 0.42)';
       octx.lineWidth = 1.4;
       octx.beginPath();
-      octx.moveTo(div1X, slotY - 42);
-      octx.lineTo(div1X, slotY + 42);
+      octx.moveTo(div1X, slotY - 36);
+      octx.lineTo(div1X, slotY + 36);
       octx.stroke();
 
       // Helper: Draw untouched transparent institutional PNG preserving exact aspect ratio
@@ -2441,114 +2474,126 @@ document.addEventListener('DOMContentLoaded', () => {
         octx.drawImage(img, dx, dy, dw, dh);
       };
 
-      // Slot 2: Untouched TSHSE Logo (Enlarged)
-      drawLogoInBox(tshseRes.img, div1X + 16, 424, slotY, 98);
+      // Slot 2: Untouched TSHSE Logo
+      drawLogoInBox(tshseRes.img, div1X + 16, 424, slotY, 84);
 
       // Vertical Divider 2
       const div2X = div1X + 456;
       octx.beginPath();
-      octx.moveTo(div2X, slotY - 42);
-      octx.lineTo(div2X, slotY + 42);
+      octx.moveTo(div2X, slotY - 36);
+      octx.lineTo(div2X, slotY + 36);
       octx.stroke();
 
-      // Slot 3: Untouched TSPDC Logo (Enlarged)
-      drawLogoInBox(tspdcRes.img, div2X + 16, contentRight - (div2X + 16), slotY, 98);
+      // Slot 3: Untouched TSPDC Logo
+      drawLogoInBox(tspdcRes.img, div2X + 16, contentRight - (div2X + 16), slotY, 84);
     } finally {
       samanvayRes.cleanup();
       tshseRes.cleanup();
       tspdcRes.cleanup();
     }
 
-    // Horizontal Header Rule
-    octx.strokeStyle = 'rgba(112, 82, 42, 0.44)';
-    octx.lineWidth = 1.5;
-    octx.beginPath();
-    octx.moveTo(contentLeft, 172);
-    octx.lineTo(contentRight, 172);
-    octx.stroke();
-
-    // 7. Main Centerpiece Typography (Tighter Vertical Rhythm, Libre Baskerville Headings)
+    // 7. Main Centerpiece Typography (Libre Baskerville Font System + New Crimson-Gold Foil Gradients)
     octx.textAlign = 'center';
-    octx.fillStyle = '#462B2D';
-    octx.font = '700 18px "Cinzel", Georgia, serif';
-    octx.fillText("✦   C O N T I N G E N T   L E A D E R S '   M E E T   2 0 2 6 – 2 7   ✦", contentCenterX, 214);
+    octx.fillStyle = '#2E0B0E';
+    octx.font = '700 16px "Cinzel", Georgia, serif';
+    octx.fillText("✦   C O N T I N G E N T   L E A D E R S '   M E E T   2 0 2 6 – 2 7   ✦", contentCenterX, 172);
 
-    const samGrad = octx.createLinearGradient(0, 224, 0, 336);
-    samGrad.addColorStop(0, '#6B101F');
-    samGrad.addColorStop(0.5, '#4C0813');
-    samGrad.addColorStop(1, '#2A0309');
+    const samGrad = octx.createLinearGradient(0, 182, 0, 272);
+    samGrad.addColorStop(0, '#9C132A');
+    samGrad.addColorStop(0.34, '#630616');
+    samGrad.addColorStop(0.50, '#AD213A');
+    samGrad.addColorStop(0.74, '#45040F');
+    samGrad.addColorStop(1, '#200105');
+    octx.save();
+    octx.shadowColor = 'rgba(255, 242, 184, 0.72)';
+    octx.shadowBlur = 0;
+    octx.shadowOffsetY = 2;
     octx.fillStyle = samGrad;
-    octx.font = '700 110px "Libre Baskerville", "Cormorant Garamond", Georgia, serif';
-    octx.fillText('SAMANVAY', contentCenterX, 320);
+    octx.font = '700 84px "Libre Baskerville", "Cormorant Garamond", Georgia, serif';
+    octx.fillText('SAMANVAY', contentCenterX, 254);
+    octx.restore();
 
-    // Flanked "The Met Gala" in Italic Libre Baskerville with Gold Diamonds
-    octx.fillStyle = '#B48444';
-    octx.font = 'italic 400 45px "Libre Baskerville", "Cormorant Garamond", Georgia, serif';
-    octx.fillText('The Met Gala', contentCenterX, 382);
+    // Flanked "The Met Gala" in Italic Libre Baskerville with Crimson-Bronze Foil Gradient
+    const metGrad = octx.createLinearGradient(0, 272, 0, 316);
+    metGrad.addColorStop(0, '#9E1930');
+    metGrad.addColorStop(0.46, '#5E0918');
+    metGrad.addColorStop(0.78, '#B86B14');
+    metGrad.addColorStop(1, '#522904');
+    octx.save();
+    octx.shadowColor = 'rgba(255, 242, 184, 0.68)';
+    octx.shadowBlur = 0;
+    octx.shadowOffsetY = 1.5;
+    octx.fillStyle = metGrad;
+    octx.font = 'italic 400 40px "Libre Baskerville", "Cormorant Garamond", Georgia, serif';
+    const galaHalfW = octx.measureText('The Met Gala').width / 2 + 42;
+    octx.fillText('The Met Gala', contentCenterX, 310);
+    octx.restore();
 
-    const galaHalfW = octx.measureText('The Met Gala').width / 2 + 34;
-    octx.strokeStyle = 'rgba(112, 82, 42, 0.48)';
+    octx.strokeStyle = 'rgba(88, 50, 6, 0.65)';
     octx.lineWidth = 1.5;
     octx.beginPath();
-    octx.moveTo(contentLeft + 74, 370);
-    octx.lineTo(contentCenterX - galaHalfW, 370);
-    octx.moveTo(contentCenterX + galaHalfW, 370);
-    octx.lineTo(contentRight - 74, 370);
+    octx.moveTo(contentLeft + 74, 297);
+    octx.lineTo(contentCenterX - galaHalfW, 297);
+    octx.moveTo(contentCenterX + galaHalfW, 297);
+    octx.lineTo(contentRight - 74, 297);
     octx.stroke();
 
-    octx.fillStyle = '#B48444';
-    octx.font = '700 13px "Cinzel", serif';
-    octx.fillText('◆', contentCenterX - galaHalfW + 14, 374);
-    octx.fillText('◆', contentCenterX + galaHalfW - 14, 374);
+    octx.fillStyle = '#5E3604';
+    octx.font = '700 12px "Cinzel", serif';
+    octx.fillText('◆', contentCenterX - galaHalfW + 14, 301);
+    octx.fillText('◆', contentCenterX + galaHalfW - 14, 301);
 
-    // "OFFICIAL VIP PASS" + REF Pill
-    octx.font = '700 20px "Cinzel", Georgia, serif';
-    const officialTxt = 'O F F I C I A L   V I P   P A S S';
+    // "GOLDEN INVITE PASS" + REF Pill
+    octx.font = '700 18px "Cinzel", Georgia, serif';
+    const officialTxt = 'G O L D E N   I N V I T E   P A S S';
     const officialW = octx.measureText(officialTxt).width;
-    const pillW = 280;
+    const pillW = 278;
     const totalRowW = officialW + 18 + pillW;
     const rowStartX = contentCenterX - totalRowW / 2;
 
     octx.textAlign = 'left';
-    octx.fillStyle = '#2B171A';
-    octx.fillText(officialTxt, rowStartX, 430);
+    octx.fillStyle = '#21080B';
+    octx.fillText(officialTxt, rowStartX, 354);
 
     const pillX = rowStartX + officialW + 18;
-    roundRect(pillX, 404, pillW, 34, 17);
-    octx.fillStyle = 'rgba(74, 8, 20, 0.94)';
+    roundRect(pillX, 329, pillW, 32, 16);
+    const pillGrad = octx.createLinearGradient(0, 329, 0, 361);
+    pillGrad.addColorStop(0, '#24060D');
+    pillGrad.addColorStop(1, '#110306');
+    octx.fillStyle = pillGrad;
     octx.fill();
-    octx.strokeStyle = '#C89D54';
+    octx.strokeStyle = '#FFE28A';
     octx.lineWidth = 1.6;
     octx.stroke();
 
     octx.textAlign = 'center';
-    octx.fillStyle = '#FFF8EC';
-    octx.font = '700 15px "Cinzel", Georgia, serif';
-    octx.fillText(`REF  •  ${data.refId}`, pillX + pillW / 2, 427);
+    octx.fillStyle = '#FFF6D6';
+    octx.font = '700 14.5px "Cinzel", Georgia, serif';
+    octx.fillText(`REF  •  ${data.refId}`, pillX + pillW / 2, 351);
 
     // Accredited College Display (Libre Baskerville Uppercase)
     drawWrappedHeading(
       String(data.college || '').toUpperCase(),
       contentCenterX,
-      484,
+      398,
       contentWidth - 40,
-      28,
-      20,
-      1.18,
+      23,
+      18,
+      1.16,
       '700 {size}px "Libre Baskerville", Georgia, serif',
-      '#36171C'
+      '#21080B'
     );
 
-    // 8. Two-Column Gold-Framed Delegate Plates (Double-Inset Luxury)
+    // 8. Two-Column Royal Met-Gala Crimson-Burgundy Gold-Rimmed Delegate Plates
     const boxGap = 26;
     const boxW = (contentWidth - boxGap) / 2;
-    const boxY = 542;
-    const boxH = 212;
+    const boxY = 434;
+    const boxH = 172;
 
     const drawPhoneHandsetIcon = (cx, cy) => {
       octx.save();
       octx.translate(cx, cy);
-      octx.fillStyle = '#9A6E38';
+      octx.fillStyle = '#F7D572';
       octx.beginPath();
       octx.moveTo(-7, -7);
       octx.quadraticCurveTo(-8, -3, -4, 2);
@@ -2567,113 +2612,164 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const drawDelegatePlate = (bxPos, roleLabel, name, phone) => {
       octx.save();
-      const plateGrad = octx.createLinearGradient(0, boxY, 0, boxY + boxH);
-      plateGrad.addColorStop(0, 'rgba(255, 252, 246, 0.74)');
-      plateGrad.addColorStop(1, 'rgba(247, 238, 224, 0.54)');
+      const plateGrad = octx.createLinearGradient(bxPos, boxY, bxPos + boxW, boxY + boxH);
+      plateGrad.addColorStop(0, 'rgba(104, 14, 32, 0.96)');
+      plateGrad.addColorStop(0.54, 'rgba(74, 7, 20, 0.97)');
+      plateGrad.addColorStop(1, 'rgba(45, 3, 11, 0.99)');
+      roundRect(bxPos, boxY, boxW, boxH, 10);
       octx.fillStyle = plateGrad;
-      octx.fillRect(bxPos, boxY, boxW, boxH);
-      octx.strokeStyle = 'rgba(184, 141, 78, 0.8)';
-      octx.lineWidth = 1.8;
-      octx.strokeRect(bxPos, boxY, boxW, boxH);
-      octx.strokeStyle = 'rgba(184, 141, 78, 0.28)';
+      octx.fill();
+      octx.strokeStyle = '#F6D265';
+      octx.lineWidth = 2;
+      octx.stroke();
+
+      roundRect(bxPos + 7, boxY + 7, boxW - 14, boxH - 14, 7);
+      octx.strokeStyle = 'rgba(255, 232, 162, 0.42)';
       octx.lineWidth = 1;
-      octx.strokeRect(bxPos + 7, boxY + 7, boxW - 14, boxH - 14);
+      octx.stroke();
       octx.restore();
 
       const cx = bxPos + boxW / 2;
       octx.textAlign = 'center';
-      octx.fillStyle = '#6B5035';
-      octx.font = '700 16px "Cinzel", Georgia, serif';
-      octx.fillText(roleLabel, cx, boxY + 46);
+      octx.fillStyle = '#F7D572';
+      octx.font = '700 15px "Cinzel", Georgia, serif';
+      octx.fillText(roleLabel, cx, boxY + 38);
 
       const ruleGrad = octx.createLinearGradient(cx - 50, 0, cx + 50, 0);
-      ruleGrad.addColorStop(0, 'rgba(184, 141, 78, 0)');
-      ruleGrad.addColorStop(0.5, 'rgba(184, 141, 78, 0.72)');
-      ruleGrad.addColorStop(1, 'rgba(184, 141, 78, 0)');
+      ruleGrad.addColorStop(0, 'rgba(247, 213, 114, 0)');
+      ruleGrad.addColorStop(0.5, 'rgba(247, 213, 114, 0.86)');
+      ruleGrad.addColorStop(1, 'rgba(247, 213, 114, 0)');
       octx.strokeStyle = ruleGrad;
       octx.lineWidth = 1.4;
       octx.beginPath();
-      octx.moveTo(cx - 50, boxY + 62);
-      octx.lineTo(cx + 50, boxY + 62);
+      octx.moveTo(cx - 50, boxY + 52);
+      octx.lineTo(cx + 50, boxY + 52);
       octx.stroke();
 
       drawFittedSingleLine(
         name,
         cx,
-        boxY + 118,
+        boxY + 102,
         boxW - 44,
-        36,
-        22,
+        32,
+        20,
         '700 {size}px "Libre Baskerville", "Cormorant Garamond", Georgia, serif',
-        '#201214'
+        '#FFF8E6'
       );
 
       const phoneStr = phone ? `+91 ${phone}` : '—';
-      octx.font = '600 22px "Montserrat", sans-serif';
+      octx.font = '600 20px "Montserrat", sans-serif';
       const phoneW = octx.measureText(phoneStr).width;
       const iconGap = 24;
       const totalPhoneW = iconGap + phoneW;
       const phoneStartX = cx - totalPhoneW / 2;
       if (phone) {
-        drawPhoneHandsetIcon(phoneStartX + 7, boxY + 161);
+        drawPhoneHandsetIcon(phoneStartX + 7, boxY + 139);
       }
       octx.textAlign = 'left';
-      octx.fillStyle = '#3D282A';
-      octx.fillText(phoneStr, phone ? phoneStartX + iconGap : cx - phoneW / 2, boxY + 168);
+      octx.fillStyle = '#FCE9BD';
+      octx.fillText(phoneStr, phone ? phoneStartX + iconGap : cx - phoneW / 2, boxY + 146);
       octx.textAlign = 'center';
     };
 
     drawDelegatePlate(contentLeft, '✦  CONTINGENT LEADER (CL)', data.clName, data.clPhone);
     drawDelegatePlate(contentLeft + boxW + boxGap, '✦  ASSISTANT LEADER (ACL)', data.aclName, data.aclPhone);
 
-    // 9. 3-Column Conclave Logistics Strip with Circular Gold Icons
-    const logY = 824;
+    // 8.5 Open Integrated Bold Straight Date Typography (Directly on Metallic Gold, Zero Box)
+    const dateBandCenterY = 666;
+    const dateText = '1 9 T H   D E C E M B E R   2 0 2 6';
+    octx.font = '900 34px "Cinzel", Georgia, serif';
+    const dateTextW = octx.measureText(dateText).width;
+    const dateFlankOffset = dateTextW / 2 + 54;
+
+    const dateRuleL = octx.createLinearGradient(contentLeft + 20, 0, contentCenterX - dateFlankOffset, 0);
+    dateRuleL.addColorStop(0, 'rgba(88, 50, 6, 0)');
+    dateRuleL.addColorStop(1, 'rgba(88, 50, 6, 0.62)');
+    octx.strokeStyle = dateRuleL;
+    octx.lineWidth = 1.5;
+    octx.beginPath();
+    octx.moveTo(contentLeft + 20, dateBandCenterY - 2);
+    octx.lineTo(contentCenterX - dateFlankOffset, dateBandCenterY - 2);
+    octx.stroke();
+
+    const dateRuleR = octx.createLinearGradient(contentCenterX + dateFlankOffset, 0, contentRight - 20, 0);
+    dateRuleR.addColorStop(0, 'rgba(88, 50, 6, 0.62)');
+    dateRuleR.addColorStop(1, 'rgba(88, 50, 6, 0)');
+    octx.strokeStyle = dateRuleR;
+    octx.beginPath();
+    octx.moveTo(contentCenterX + dateFlankOffset, dateBandCenterY - 2);
+    octx.lineTo(contentRight - 20, dateBandCenterY - 2);
+    octx.stroke();
+
+    octx.fillStyle = '#7D0D20';
+    octx.font = '700 20px "Cinzel", Georgia, serif';
+    octx.textAlign = 'center';
+    octx.fillText('✦', contentCenterX - dateFlankOffset + 22, dateBandCenterY + 5);
+    octx.fillText('✦', contentCenterX + dateFlankOffset - 22, dateBandCenterY + 5);
+
+    const dateGrad = octx.createLinearGradient(0, dateBandCenterY - 26, 0, dateBandCenterY + 14);
+    dateGrad.addColorStop(0, '#8E1025');
+    dateGrad.addColorStop(0.52, '#520613');
+    dateGrad.addColorStop(1, '#260208');
+    octx.save();
+    octx.shadowColor = 'rgba(255, 240, 176, 0.8)';
+    octx.shadowBlur = 0;
+    octx.shadowOffsetY = 2;
+    octx.fillStyle = dateGrad;
+    octx.font = '900 34px "Cinzel", Georgia, serif';
+    octx.fillText(dateText, contentCenterX, dateBandCenterY + 10);
+    octx.restore();
+
+    // 9. 3-Column Enlarged Conclave Logistics Strip with Circular Gold Icons
+    const logY = 736;
     const colW = contentWidth / 3;
     const logDiv1 = contentLeft + colW;
     const logDiv2 = contentLeft + colW * 2;
 
-    octx.strokeStyle = 'rgba(112, 82, 42, 0.36)';
-    octx.lineWidth = 1.4;
+    octx.strokeStyle = 'rgba(88, 50, 6, 0.48)';
+    octx.lineWidth = 1.6;
     octx.beginPath();
-    octx.moveTo(logDiv1, logY - 18);
-    octx.lineTo(logDiv1, logY + 86);
-    octx.moveTo(logDiv2, logY - 18);
-    octx.lineTo(logDiv2, logY + 86);
+    octx.moveTo(logDiv1, logY - 12);
+    octx.lineTo(logDiv1, logY + 106);
+    octx.moveTo(logDiv2, logY - 12);
+    octx.lineTo(logDiv2, logY + 106);
     octx.stroke();
 
     const drawCircularBadge = (cx, cy, iconType) => {
       octx.save();
-      octx.strokeStyle = '#9D7139';
-      octx.lineWidth = 1.8;
+      octx.fillStyle = 'rgba(255, 244, 200, 0.65)';
       octx.beginPath();
-      octx.arc(cx, cy, 17, 0, Math.PI * 2);
+      octx.arc(cx, cy, 20, 0, Math.PI * 2);
+      octx.fill();
+      octx.strokeStyle = '#593305';
+      octx.lineWidth = 2;
       octx.stroke();
 
-      octx.strokeStyle = '#6E4A20';
-      octx.lineWidth = 1.8;
+      octx.strokeStyle = '#2D0B10';
+      octx.lineWidth = 2;
       octx.beginPath();
       if (iconType === 'pin') {
-        octx.arc(cx, cy - 2, 5.5, Math.PI, 0);
-        octx.lineTo(cx, cy + 8);
+        octx.arc(cx, cy - 2.5, 6.5, Math.PI, 0);
+        octx.lineTo(cx, cy + 9.5);
         octx.closePath();
         octx.stroke();
         octx.beginPath();
-        octx.arc(cx, cy - 2, 2, 0, Math.PI * 2);
+        octx.arc(cx, cy - 2.5, 2.4, 0, Math.PI * 2);
       } else if (iconType === 'hanger') {
-        octx.arc(cx, cy - 5, 2.5, Math.PI, 0);
-        octx.moveTo(cx, cy - 2.5);
-        octx.lineTo(cx - 8, cy + 4);
-        octx.lineTo(cx + 8, cy + 4);
+        octx.arc(cx, cy - 6, 3, Math.PI, 0);
+        octx.moveTo(cx, cy - 3);
+        octx.lineTo(cx - 9.5, cy + 5);
+        octx.lineTo(cx + 9.5, cy + 5);
         octx.closePath();
       } else {
-        octx.moveTo(cx, cy - 8);
-        octx.lineTo(cx + 2.5, cy - 2.5);
-        octx.lineTo(cx + 8, cy);
-        octx.lineTo(cx + 2.5, cy + 2.5);
-        octx.lineTo(cx, cy + 8);
-        octx.lineTo(cx - 2.5, cy + 2.5);
-        octx.lineTo(cx - 8, cy);
-        octx.lineTo(cx - 2.5, cy - 2.5);
+        octx.moveTo(cx, cy - 9.5);
+        octx.lineTo(cx + 3, cy - 3);
+        octx.lineTo(cx + 9.5, cy);
+        octx.lineTo(cx + 3, cy + 3);
+        octx.lineTo(cx, cy + 9.5);
+        octx.lineTo(cx - 3, cy + 3);
+        octx.lineTo(cx - 9.5, cy);
+        octx.lineTo(cx - 3, cy - 3);
         octx.closePath();
       }
       octx.stroke();
@@ -2687,35 +2783,35 @@ document.addEventListener('DOMContentLoaded', () => {
     ];
 
     logisticsCols.forEach((col) => {
-      octx.font = '700 16px "Cinzel", Georgia, serif';
+      octx.font = '700 19.5px "Cinzel", Georgia, serif';
       const lblW = octx.measureText(col.label).width;
-      const headW = 36 + 10 + lblW;
-      const badgeCX = col.cx - headW / 2 + 17;
-      drawCircularBadge(badgeCX, logY + 8, col.icon);
+      const headW = 42 + 10 + lblW;
+      const badgeCX = col.cx - headW / 2 + 20;
+      drawCircularBadge(badgeCX, logY + 9, col.icon);
 
       octx.textAlign = 'left';
-      octx.fillStyle = '#462B2D';
-      octx.fillText(col.label, badgeCX + 26, logY + 14);
+      octx.fillStyle = '#24090C';
+      octx.fillText(col.label, badgeCX + 29, logY + 16);
 
       octx.textAlign = 'center';
-      octx.fillStyle = '#2A191B';
-      octx.font = '600 19px "Montserrat", sans-serif';
-      octx.fillText(col.l1, col.cx, logY + 52);
+      octx.fillStyle = '#160507';
+      octx.font = '600 22.5px "Montserrat", sans-serif';
+      octx.fillText(col.l1, col.cx, logY + 58);
       if (col.l2) {
-        octx.fillText(col.l2, col.cx, logY + 78);
+        octx.fillText(col.l2, col.cx, logY + 89);
       }
     });
 
-    // 10. Bottom Motto Line Flanked by Horizontal Rules
-    const mottoY = 1044;
+    // 10. Enlarged Bottom Motto Line Flanked by Horizontal Rules
+    const mottoY = 958;
     const mottoText = 'A   N I G H T   O F   F A S H I O N   •   C U L T U R E   •   D I S T I N C T I O N';
     octx.textAlign = 'center';
-    octx.fillStyle = '#362023';
-    octx.font = '700 15px "Cinzel", Georgia, serif';
+    octx.fillStyle = '#260D11';
+    octx.font = '700 17.5px "Cinzel", Georgia, serif';
     octx.fillText(mottoText, contentCenterX, mottoY);
 
     const mottoHalfW = octx.measureText(mottoText).width / 2 + 22;
-    octx.strokeStyle = 'rgba(112, 82, 42, 0.42)';
+    octx.strokeStyle = 'rgba(92, 58, 18, 0.45)';
     octx.lineWidth = 1.4;
     octx.beginPath();
     octx.moveTo(contentLeft, mottoY - 5);
@@ -2723,6 +2819,21 @@ document.addEventListener('DOMContentLoaded', () => {
     octx.moveTo(contentCenterX + mottoHalfW, mottoY - 5);
     octx.lineTo(contentRight, mottoY - 5);
     octx.stroke();
+
+    // Die-Cut Scalloped Edge Notches (Top Layer to Match Ticket Die-Cut Silhouette)
+    const drawSideNotch = (nx) => {
+      octx.save();
+      octx.beginPath();
+      octx.ellipse(nx, H / 2, 18, 30, 0, 0, Math.PI * 2);
+      octx.fillStyle = '#0B0709';
+      octx.fill();
+      octx.strokeStyle = '#F6D265';
+      octx.lineWidth = 3;
+      octx.stroke();
+      octx.restore();
+    };
+    drawSideNotch(0);
+    drawSideNotch(W);
 
     const blob = await canvasToPngBlob(offscreen);
     const filename = `SAMANVAY-2027-VIP-PASS-${data.refId}.png`;
@@ -2745,13 +2856,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (btnSpan) btnSpan.textContent = 'Crafting VIP Pass...';
     if (activeBtn) activeBtn.disabled = true;
-    showTicketFeedback('Rendering high-resolution 1600×1132 landscape VIP pass...', 'info');
+    showTicketFeedback('Rendering high-resolution 1600×1040 Golden Invite Pass...', 'info');
 
     try {
       const exported = await generatePassPngExport(data);
       triggerBlobDownload(exported.blob, exported.filename);
       if (btnSpan) btnSpan.textContent = 'Pass Downloaded ✓';
-      showTicketFeedback(`Saved ${exported.filename} (1600×1132 Landscape PNG).`, 'success');
+      showTicketFeedback(`Saved ${exported.filename} (1600×1040 Landscape Golden Pass).`, 'success');
       setTimeout(() => {
         if (btnSpan) btnSpan.textContent = originalText;
         if (activeBtn) activeBtn.disabled = false;
@@ -2892,11 +3003,11 @@ document.addEventListener('DOMContentLoaded', () => {
           'METHOD:PUBLISH',
           'BEGIN:VEVENT',
           `UID:samanvay-2027-${data.refId}@tspdc.in`,
-          'DTSTAMP:20261106T000000Z',
-          'DTSTART:20261128T050000Z',
-          'DTEND:20261128T100000Z',
+          'DTSTAMP:20261210T000000Z',
+          'DTSTART:20261219T050000Z',
+          'DTEND:20261219T100000Z',
           'SUMMARY:SAMANVAY 2027: The Met Gala — CL Meet',
-          `DESCRIPTION:${escapeIcsText(`Official VIP Contingent Accreditation for ${data.college}. Credential Ref: ${data.refId}. Sartorial Mandate: Elegant Met Gala Themed Outfit. Venue: Ground Floor Seminar Hall, TSPDC Kandivali (West), Mumbai.`)}`,
+          `DESCRIPTION:${escapeIcsText(`Official VIP Contingent Accreditation for ${data.college}. Credential Ref: ${data.refId}. Conclave Date: 19th December 2026. Sartorial Mandate: Elegant Met Gala Themed Outfit. Venue: Ground Floor Seminar Hall, TSPDC Kandivali (West), Mumbai.`)}`,
           'LOCATION:Ground Floor Seminar Hall\\, Thakur Specialized Degree College\\, Kandivali (West)\\, Mumbai',
           'STATUS:CONFIRMED',
           'END:VEVENT',
@@ -2936,6 +3047,7 @@ document.addEventListener('DOMContentLoaded', () => {
           `✦ *Credential Ref:* ${data.refId}\n` +
           `✦ *Contingent Leader:* ${data.clName}\n` +
           `✦ *Assistant Leader:* ${data.aclName}\n\n` +
+          `📅 *Date:* 19th December 2026\n` +
           `👔 *Dress Code:* Elegant Met Gala Themed Outfit (Mandatory)\n` +
           `📍 *Venue:* Ground Floor Seminar Hall, Thakur Specialized Degree College, Kandivali (W), Mumbai\n` +
           `🎫 *Entitlement:* 2 Official VIP Passes\n\n` +
